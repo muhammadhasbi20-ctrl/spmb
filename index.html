@@ -1,0 +1,3606 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1a1967">
+  <meta name="description" content="Sistem Penerimaan Murid Baru (SPMB) Online UPTD SDN 271 Mario">
+  <title>SPMB | UPTD SDN 271 Mario</title>
+
+  <!-- PWA Manifest Embedded (Single-File PWA) -->
+  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22SPMB%20UPTD%20SDN%20271%20Mario%22%2C%22short_name%22%3A%22SPMB%20SDN%20271%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f8fafc%22%2C%22theme_color%22%3A%22%231a1967%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%3Butf8%2C%253Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20100%20100'%253E%253Crect%20width%3D'100'%20height%3D'100'%20rx%3D'20'%20fill%3D'%25231a1967'%2F%253E%253Ctext%20x%3D'50'%20y%3D'65'%20font-size%3D'50'%20text-anchor%3D'middle'%20fill%3D'white'%20font-family%3D'sans-serif'%20font-weight%3D'bold'%253ES%253C%2Ftext%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
+
+  <!-- Fonts & UI Libraries -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* ================= VARIABLE & RESET ================= */
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1e40af;
+      --secondary: #64748b;
+      --bg-body: #f8fafc;
+      --navbar-bg: rgb(26, 25, 103);
+
+      --sidebar-width: 280px;
+      --sidebar-bg: #151521;
+      --sidebar-text: #9ca3af;
+      --sidebar-active: #3b82f6;
+      --admin-bg: #f8fafc;
+
+      --card-radius: 16px;
+      --shadow-soft: 0 10px 40px -10px rgba(0, 0, 0, 0.08);
+      --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      color: #334155;
+      overflow-x: hidden;
+      line-height: 1.6;
+      background-color: #f8fafc;
+      position: relative;
+      margin: 0;
+    }
+
+    /* Background Layer */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      z-index: -1;
+      background: linear-gradient(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.72)),
+        url('https://images.unsplash.com/photo-1541339907198-e08756dedf3f?q=80&w=1920&auto=format&fit=crop');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      will-change: transform;
+      transform: translateZ(0);
+    }
+
+    /* ================= PREVIEW BANNER ================= */
+    .preview-ribbon {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 10000;
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #f8fafc;
+      border: 1px solid rgba(59, 130, 246, 0.5);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    @media (max-width: 991px) {
+      .preview-ribbon.admin-active-ribbon {
+        bottom: 78px;
+      }
+    }
+
+    /* ================= 1. NAVBAR PUBLIK ================= */
+    .public-navbar {
+      background: var(--navbar-bg) !important;
+      padding: 1rem 0;
+      transition: padding 0.4s ease, box-shadow 0.4s ease, background 0.4s ease;
+      border-bottom: 2px solid #0f172a !important;
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 9990 !important;
+      transform: translate3d(0, 0, 0);
+      will-change: padding;
+    }
+
+    @media (min-width: 992px) {
+      .public-navbar .navbar-collapse {
+        display: flex !important;
+        flex-basis: auto;
+        visibility: visible !important;
+        opacity: 1 !important;
+        height: auto !important;
+      }
+      .public-navbar .navbar-toggler {
+        display: none !important;
+      }
+      .public-navbar .navbar-nav {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+
+    .public-navbar.scrolled {
+      padding: 0.7rem 0;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .public-navbar .navbar-brand {
+      font-weight: 800;
+      font-size: 1.35rem;
+      color: #ffffff !important;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .public-navbar .nav-link {
+      color: rgba(255, 255, 255, 0.85) !important;
+      font-weight: 500;
+      margin-left: 5px;
+      padding: 8px 16px !important;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .public-navbar .nav-link:hover,
+    .public-navbar .nav-link.active-menu {
+      color: #ffffff !important;
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateY(-1px);
+      font-weight: 700;
+    }
+
+    .btn-nav {
+      background-color: #ffffff;
+      color: var(--navbar-bg) !important;
+      border-radius: 50px;
+      padding: 10px 24px;
+      font-weight: 700;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      border: 2px solid transparent;
+    }
+    .btn-nav:hover {
+      background-color: transparent;
+      color: #ffffff !important;
+      border-color: #ffffff;
+      transform: translateY(-2px);
+    }
+
+    .btn-admin-nav {
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: rgba(255, 255, 255, 0.9);
+      border-radius: 50px;
+      padding: 8px 20px;
+      font-size: 0.9rem;
+      transition: 0.3s;
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .btn-admin-nav:hover {
+      background: rgba(255, 255, 255, 0.25);
+      color: white;
+      border-color: white;
+    }
+
+    .public-navbar .navbar-toggler {
+      border: none;
+      padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+    }
+    .public-navbar .navbar-toggler i {
+      color: white !important;
+    }
+
+    @media (max-width: 991px) {
+      .public-navbar .navbar-collapse {
+        background: var(--navbar-bg);
+        padding: 20px;
+        border-radius: 16px;
+        margin-top: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+      }
+      .public-navbar .nav-link {
+        margin-left: 0;
+        padding: 12px 16px;
+      }
+      .btn-nav,
+      .btn-admin-nav {
+        width: 100%;
+        margin-top: 10px;
+        text-align: center;
+      }
+    }
+
+    /* ================= 2. MAIN WRAPPER ================= */
+    .main-wrapper {
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 0 !important;
+      padding: 0;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding-top: 80px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .hero-section,
+    #alur,
+    #daftar,
+    #status {
+      background: transparent !important;
+      box-shadow: none !important;
+      margin: 0 !important;
+      padding: 80px 5% !important;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .hero-section > div,
+    #alur > div,
+    #daftar > div,
+    #status > div {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* ================= 3. HERO SECTION ================= */
+    .hero-section {
+      text-align: left;
+      padding-top: 110px !important;
+      padding-bottom: 100px !important;
+      display: flex;
+      align-items: center;
+    }
+    .hero-section .row {
+      width: 100%;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(37, 99, 235, 0.1);
+      color: var(--primary);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 50px;
+      margin-bottom: 24px;
+    }
+    .hero-title {
+      font-size: 3.4rem;
+      font-weight: 800;
+      line-height: 1.2;
+      color: #1e293b;
+      margin-bottom: 20px;
+      letter-spacing: -1px;
+    }
+    .hero-desc {
+      font-size: 1.15rem;
+      color: #475569;
+      max-width: 90%;
+      margin-bottom: 35px;
+    }
+
+    .hero-img {
+      animation: floatImage 4s ease-in-out infinite;
+      border-radius: 20px;
+      filter: drop-shadow(0 10px 15px rgba(0, 0, 0, 0.1));
+      max-width: 90%;
+    }
+    @keyframes floatImage {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+      100% { transform: translateY(0); }
+    }
+
+    /* ================= 4. GENERAL CONTENT STYLING ================= */
+    .clean-card,
+    .step-item {
+      border: 1px solid #cbd5e1 !important;
+    }
+    .clean-card:hover,
+    .step-item:hover {
+      border-color: var(--primary) !important;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    }
+
+    .btn-primary-custom {
+      background: var(--primary);
+      color: white;
+      padding: 14px 32px;
+      border-radius: 12px;
+      font-weight: 600;
+      border: none;
+      box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+    .btn-primary-custom:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+    }
+    .btn-outline-custom {
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--secondary);
+      border: 1px solid #cbd5e1;
+      padding: 14px 32px;
+      border-radius: 12px;
+      font-weight: 600;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+    .btn-outline-custom:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: rgba(37, 99, 235, 0.05);
+    }
+
+    .step-item {
+      text-align: center;
+      padding: 30px 20px;
+      background: #ffffff;
+      border-radius: 16px;
+      transition: 0.3s;
+      height: 100%;
+    }
+    .step-icon-box {
+      width: 60px;
+      height: 60px;
+      background: #eff6ff;
+      color: var(--primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      margin: 0 auto 20px;
+    }
+
+    .clean-card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 45px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+    .section-title {
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 10px;
+      font-size: 2.4rem;
+    }
+    .section-subtitle {
+      color: var(--secondary);
+      font-size: 1.05rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+      text-align: left;
+    }
+    .form-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 8px;
+    }
+    .form-control,
+    .form-select {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.98rem;
+      color: #1e293b;
+    }
+    .form-control:focus,
+    .form-select:focus {
+      background: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+      outline: none;
+    }
+
+    .upload-box {
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      background: #f8fafc;
+      transition: 0.3s;
+    }
+    .upload-box:hover {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+    .upload-icon {
+      font-size: 1.8rem;
+      color: #94a3b8;
+      margin-bottom: 8px;
+    }
+
+    footer {
+      background: #0f172a;
+      color: #94a3b8;
+      padding: 70px 5% 35px;
+      margin-top: 0;
+      position: relative;
+      z-index: 10;
+    }
+    footer > .container {
+      max-width: 1200px;
+    }
+    footer h5 {
+      color: white;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+    footer a {
+      color: #94a3b8;
+      text-decoration: none;
+      transition: 0.2s;
+    }
+    footer a:hover {
+      color: white;
+    }
+
+    /* ================= 5. ADMIN DASHBOARD ================= */
+    #admin-section {
+      display: none;
+      min-height: 100vh;
+      background-color: var(--admin-bg);
+      font-family: 'Inter', sans-serif;
+      position: relative;
+    }
+    #admin-section::before {
+      content: '';
+      position: absolute;
+      top: -100px;
+      right: -100px;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, transparent 70%);
+      z-index: 0;
+      pointer-events: none;
+    }
+    #wrapper {
+      display: flex;
+      width: 100%;
+      align-items: stretch;
+      overflow-x: hidden;
+      position: relative;
+      z-index: 1;
+    }
+
+    #sidebar-wrapper {
+      min-width: var(--sidebar-width);
+      max-width: var(--sidebar-width);
+      background: var(--sidebar-bg);
+      color: var(--sidebar-text);
+      position: fixed;
+      height: 100vh;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      padding: 25px 20px;
+      overflow-y: auto;
+      border-right: none;
+      box-shadow: 10px 0 30px rgba(0, 0, 0, 0.05);
+      transition: all 0.3s ease;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 30px;
+      padding: 0 5px;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      background: #3b82f6;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .brand-text {
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: 0.5px;
+    }
+
+    .sidebar-profile-card {
+      background: #1e1e2d;
+      border-radius: 16px;
+      padding: 15px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+    .profile-img {
+      width: 40px;
+      height: 40px;
+      background: #3b82f6;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .profile-info h6 {
+      color: white;
+      font-size: 0.9rem;
+      margin: 0;
+      font-weight: 600;
+    }
+    .profile-info span {
+      font-size: 0.7rem;
+      color: #3b82f6;
+      background: rgba(59, 130, 246, 0.15);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .menu-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+      padding-left: 10px;
+    }
+    .sidebar-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 15px;
+      color: #9ca3af;
+      text-decoration: none;
+      border-radius: 12px;
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+    .menu-item i {
+      width: 20px;
+      text-align: center;
+      font-size: 1.1rem;
+    }
+    .menu-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+    }
+    .menu-item.active {
+      background: #3b82f6;
+      color: white;
+      box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+    }
+    .sidebar-footer {
+      margin-top: auto;
+      text-align: center;
+      font-size: 0.75rem;
+      color: #4b5563;
+      padding-top: 20px;
+    }
+
+    #page-content-wrapper {
+      width: 100%;
+      margin-left: var(--sidebar-width);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: all 0.3s ease;
+    }
+
+    /* Mobile Floating Bottom Navigation Bar (Admin) */
+    .admin-mobile-bottom-nav {
+      display: none;
+    }
+
+    @media (max-width: 991px) {
+      .hero-section {
+        text-align: center !important;
+        display: block;
+      }
+      .hero-desc {
+        margin: 0 auto 30px;
+      }
+      .d-flex.gap-3 {
+        justify-content: center;
+      }
+      .hero-img {
+        margin-top: 40px;
+      }
+      .hero-title {
+        font-size: 2.4rem;
+      }
+      .hero-section,
+      #alur,
+      #daftar,
+      #status {
+        padding: 40px 20px !important;
+      }
+      .clean-card {
+        padding: 25px 20px;
+      }
+
+      /* Admin Mobile: Sembunyikan Sidebar tetap di kiri, gunakan Bottom Nav melayang & Drawer opsional */
+      #sidebar-wrapper {
+        margin-left: calc(-1 * var(--sidebar-width));
+      }
+      #wrapper.toggled #sidebar-wrapper {
+        margin-left: 0;
+      }
+      #page-content-wrapper {
+        margin-left: 0;
+        padding-bottom: 85px;
+      }
+      .admin-mobile-bottom-nav {
+        display: flex;
+        position: fixed;
+        bottom: 12px;
+        left: 12px;
+        right: 12px;
+        z-index: 980;
+        background: rgba(21, 21, 33, 0.92);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 18px;
+        padding: 8px 6px;
+        justify-content: space-around;
+        align-items: center;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      }
+      .mobile-nav-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        color: #9ca3af;
+        font-size: 0.7rem;
+        font-weight: 600;
+        padding: 6px 12px;
+        border-radius: 12px;
+        text-decoration: none;
+        transition: all 0.2s;
+        border: none;
+        background: transparent;
+      }
+      .mobile-nav-btn i {
+        font-size: 1.05rem;
+      }
+      .mobile-nav-btn.active {
+        color: #ffffff;
+        background: #3b82f6;
+      }
+    }
+
+    /* Dynamic Dropdown Builder */
+    .dropdown-option-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      animation: fadeIn 0.3s ease;
+    }
+    .dropdown-option-row input {
+      flex-grow: 1;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+    }
+    .dropdown-option-row input:focus {
+      border-color: #3b82f6;
+      outline: none;
+    }
+    .btn-remove-opt {
+      color: #ef4444;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .btn-remove-opt:hover {
+      background: #ef4444;
+      color: white;
+    }
+    .btn-add-opt {
+      color: #2563eb;
+      background: #eff6ff;
+      border: 1px dashed #bfdbfe;
+      border-radius: 8px;
+      width: 100%;
+      padding: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-add-opt:hover {
+      background: #dbeafe;
+      border-color: #3b82f6;
+    }
+
+    @media (min-width: 768px) {
+      .col-md-one-fifth {
+        flex: 0 0 auto;
+        width: 20%;
+      }
+    }
+
+    /* ================= 6. SIDEBAR COLLAPSE (DESKTOP) ================= */
+    @media (min-width: 992px) {
+      #wrapper.desktop-collapsed #sidebar-wrapper {
+        min-width: 80px;
+        max-width: 80px;
+        padding: 25px 10px;
+      }
+      #wrapper.desktop-collapsed #page-content-wrapper {
+        margin-left: 80px;
+      }
+      #wrapper.desktop-collapsed .brand-text,
+      #wrapper.desktop-collapsed .profile-info,
+      #wrapper.desktop-collapsed .menu-label,
+      #wrapper.desktop-collapsed .sidebar-footer,
+      #wrapper.desktop-collapsed .menu-item span {
+        display: none !important;
+        opacity: 0;
+      }
+      #wrapper.desktop-collapsed .sidebar-brand {
+        justify-content: center;
+        padding: 0;
+        margin-bottom: 20px;
+      }
+      #wrapper.desktop-collapsed .sidebar-profile-card {
+        justify-content: center;
+        padding: 10px 0;
+        background: transparent;
+        border: none;
+      }
+      #wrapper.desktop-collapsed .menu-item {
+        justify-content: center;
+        padding: 12px 0;
+      }
+      #wrapper.desktop-collapsed .menu-item i {
+        margin: 0;
+        font-size: 1.3rem;
+      }
+    }
+
+    /* ================= 7. FIX NAVIGASI MOBILE ================= */
+    .public-navbar .navbar-collapse {
+      transform: translateZ(0);
+      -webkit-backface-visibility: hidden;
+      will-change: height, padding;
+    }
+
+    .navbar-collapse.collapse {
+      display: block;
+      visibility: visible !important;
+    }
+
+    @media (max-width: 991px) {
+      .navbar-collapse.collapsing {
+        display: block !important;
+        visibility: visible !important;
+        height: 0;
+        overflow: hidden;
+        transition: height 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94) !important;
+      }
+      .navbar-collapse.collapse:not(.show) {
+        display: none !important;
+      }
+      .navbar-collapse.collapse.show {
+        display: block !important;
+        visibility: visible !important;
+        height: auto !important;
+      }
+    }
+
+    /* ================= 8. SPA MODE ================= */
+    .spa-section {
+      display: none !important;
+      min-height: 80vh;
+      opacity: 0;
+      transition: opacity 0.3s ease-in-out;
+    }
+
+    .spa-section.active-section {
+      display: block !important;
+      opacity: 1;
+      animation: fadeInPage 0.45s ease-out;
+    }
+
+    @keyframes fadeInPage {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Badge Mode Preview (Hanya dirender via JS jika IS_PREVIEW === true) -->
+  <div id="previewModeRibbon" class="preview-ribbon" style="display: none;">
+    <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+    <span>MODE PREVIEW (Data Simulasi In-Memory)</span>
+  </div>
+
+  <!-- ================= PUBLIC SECTION ================= -->
+  <div id="public-section">
+
+    <nav class="navbar navbar-expand-lg fixed-top public-navbar">
+      <div class="container">
+        <a class="navbar-brand" href="#" onclick="switchPage('beranda'); return false;">
+          <div id="navLogoContainer" style="width: 40px; height: 40px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; overflow:hidden;">
+            <i class="fas fa-graduation-cap"></i>
+          </div>
+          <div style="display:flex; flex-direction:column; line-height:1.1;">
+            <span id="navAppName">SPMB 2026</span>
+            <span id="navSchoolSubtitle" style="font-size:0.65rem; font-weight:400; opacity:0.75; letter-spacing:1px;">UPTD SDN 271 Mario</span>
+          </div>
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-label="Toggle navigation">
+          <i class="fas fa-bars"></i>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto align-items-lg-center">
+            <li class="nav-item">
+              <a class="nav-link active-menu" href="#" onclick="switchPage('beranda'); return false;">Beranda</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#" onclick="switchPage('alur'); return false;">Alur Pendaftaran</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#" onclick="switchPage('status'); return false;">Cek Status</a>
+            </li>
+
+            <li class="nav-item ms-lg-3 mt-2 mt-lg-0" id="navDaftarWrapper">
+              <button class="btn btn-nav" id="btnNavDaftar" onclick="switchPage('daftar')">
+                Daftar Sekarang <i class="fas fa-arrow-right ms-2" style="font-size:0.8em"></i>
+              </button>
+            </li>
+
+            <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
+              <button class="btn btn-admin-nav" onclick="showLoginModal()">
+                <i class="fas fa-lock me-1"></i> Admin
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <div class="main-wrapper container-fluid">
+
+      <!-- SECTION: BERANDA -->
+      <section id="beranda" class="hero-section spa-section active-section">
+        <div class="row align-items-center">
+          <div class="col-lg-6 mb-5 mb-lg-0 ps-lg-5" data-aos="fade-right">
+            <div class="hero-badge" id="heroBadgeText">
+              <i class="fas fa-check-circle me-2"></i> Penerimaan Murid Baru Tahun Ajaran 2026/2027
+            </div>
+            <h1 class="hero-title" id="heroTitleHeading">
+              Wujudkan Generasi <span style="color: var(--primary);">Cerdas & Berkarakter</span>
+            </h1>
+            <p class="hero-desc" id="heroSubteksDesc">
+              Selamat datang di portal resmi Sistem Penerimaan Murid Baru (SPMB) UPTD SDN 271 Mario. Daftarkan putra-putri Anda secara mudah, cepat, dan transparan dari mana saja.
+            </p>
+            <div class="d-flex flex-wrap gap-3" id="heroActionButtons">
+              <button class="btn-primary-custom" id="btnHeroDaftar" onclick="switchPage('daftar')">
+                Mulai Pendaftaran
+              </button>
+              <button class="btn-outline-custom" onclick="switchPage('status')">
+                <i class="fas fa-search me-2"></i>Cek Kelulusan
+              </button>
+            </div>
+          </div>
+
+          <div class="col-lg-6 text-center" data-aos="fade-left">
+            <img id="heroIllustrationImg"
+                 src="https://img.freepik.com/free-vector/happy-students-with-backpacks-books_74855-5853.jpg"
+                 class="img-fluid hero-img"
+                 alt="Ilustrasi Sekolah"
+                 style="mix-blend-mode: multiply; max-width: 90%;">
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: ALUR PENDAFTARAN -->
+      <section id="alur" class="spa-section">
+        <div class="text-center mb-5" data-aos="fade-up">
+          <h2 class="section-title">Alur Pendaftaran</h2>
+          <p class="section-subtitle">Proses mudah dalam 4 langkah</p>
+        </div>
+
+        <div class="row g-4 justify-content-center">
+          <div class="col-md-3" data-aos="fade-up" data-aos-delay="100">
+            <div class="step-item">
+              <div class="step-icon-box"><i class="far fa-file-alt"></i></div>
+              <h5 class="fw-bold mb-2" id="alur1Title">1. Isi Formulir</h5>
+              <p class="text-muted small" id="alur1Desc">Lengkapi data diri calon peserta didik dan orang tua secara online dengan benar.</p>
+            </div>
+          </div>
+          <div class="col-md-3" data-aos="fade-up" data-aos-delay="200">
+            <div class="step-item">
+              <div class="step-icon-box"><i class="far fa-folder-open"></i></div>
+              <h5 class="fw-bold mb-2" id="alur2Title">2. Unggah Berkas</h5>
+              <p class="text-muted small" id="alur2Desc">Upload dokumen persyaratan seperti Akta Kelahiran dan Kartu Keluarga.</p>
+            </div>
+          </div>
+          <div class="col-md-3" data-aos="fade-up" data-aos-delay="300">
+            <div class="step-item">
+              <div class="step-icon-box"><i class="far fa-clock"></i></div>
+              <h5 class="fw-bold mb-2" id="alur3Title">3. Verifikasi Panitia</h5>
+              <p class="text-muted small" id="alur3Desc">Panitia memverifikasi kelengkapan berkas. Simpan Kode Pendaftaran Anda.</p>
+            </div>
+          </div>
+          <div class="col-md-3" data-aos="fade-up" data-aos-delay="400">
+            <div class="step-item">
+              <div class="step-icon-box"><i class="far fa-check-circle"></i></div>
+              <h5 class="fw-bold mb-2" id="alur4Title">4. Pengumuman</h5>
+              <p class="text-muted small" id="alur4Desc">Cek status kelulusan secara berkala pada menu Cek Status menggunakan kode.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: DAFTAR -->
+      <section id="daftar" class="spa-section">
+        <!-- Tampilan jika pendaftaran ditutup -->
+        <div id="daftarClosedContainer" class="container text-center py-5" style="display: none;">
+          <div class="p-5 bg-slate-100 rounded-2xl border border-slate-200 inline-block max-w-xl mx-auto">
+            <i class="fas fa-calendar-times text-4xl text-slate-400 mb-3"></i>
+            <h2 class="text-2xl font-bold text-slate-700 mb-2">Mohon Maaf, Pendaftaran Sudah Ditutup.</h2>
+            <p class="text-slate-500 mb-0">Silakan hubungi panitia UPTD SDN 271 Mario untuk informasi lebih lanjut.</p>
+          </div>
+        </div>
+
+        <!-- Tampilan jika pendaftaran dibuka -->
+        <div id="daftarOpenContainer" class="row justify-content-center">
+          <div class="col-lg-10">
+            <div class="clean-card" data-aos="zoom-in">
+              <div class="text-center mb-5">
+                <span style="background: #eff6ff; color: var(--primary); padding: 5px 15px; border-radius: 50px; font-weight: 600; font-size: 0.8rem;">FORMULIR ONLINE</span>
+                <h2 class="section-title mt-3" id="daftarSectionTitle">Isi Data Pendaftaran</h2>
+                <p class="section-subtitle" id="daftarSectionSubtitle">Pastikan data yang diinput valid sesuai dokumen asli.</p>
+              </div>
+
+              <form id="SPMBForm" onsubmit="handleDynamicSubmit(event)">
+                <div id="dynamicFormFields" class="row">
+                  <div class="col-12 text-center py-5">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="mt-2 text-muted">Memuat Formulir Pendaftaran...</p>
+                  </div>
+                </div>
+
+                <div class="mt-4 text-center d-flex justify-content-center gap-2 flex-wrap">
+                  <button type="button" id="btnCancelEdit" onclick="cancelEditMode()" class="btn btn-outline-secondary px-4 py-3 rounded-3 fw-bold" style="display: none;">
+                    <i class="fas fa-times me-2"></i> Batal Perbaikan
+                  </button>
+                  <button type="submit" id="btnSubmitForm" class="btn-primary-custom px-5 py-3" style="font-size: 1.05rem;">
+                    <i class="fas fa-paper-plane me-2"></i> Kirim Formulir Pendaftaran
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: CEK STATUS -->
+      <section id="status" class="spa-section">
+        <div class="row align-items-center justify-content-center">
+          <div class="col-md-5 mb-4 mb-md-0" data-aos="fade-right">
+            <h2 class="section-title">Cek Status Pendaftaran</h2>
+            <p class="text-secondary">
+              Sudah mendaftar? Silakan masukkan Kode Pendaftaran untuk melihat hasil verifikasi panitia atau melakukan perbaikan berkas.
+            </p>
+          </div>
+          <div class="col-md-6" data-aos="fade-left">
+            <div style="background: #fff; padding: 36px; border-radius: 20px; border: 1px solid #cbd5e1; box-shadow: var(--shadow-card);">
+              <label for="cekInput" class="form-label fw-bold text-slate-700">Kode Pendaftaran</label>
+              <div class="input-group mb-3">
+                <input type="text" id="cekInput" class="form-control form-control-lg border-secondary-subtle" placeholder="Contoh: SPMB-2026-0001" onkeydown="if(event.key==='Enter'){event.preventDefault(); cekStatus();}">
+                <button class="btn btn-primary px-4 fw-bold" onclick="cekStatus()" style="border-radius: 0 10px 10px 0;">
+                  <i class="fas fa-search me-1"></i> Cari
+                </button>
+              </div>
+              <div id="hasilStatus" style="display: none;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="container">
+        <div class="row">
+          <div class="col-md-4 mb-4">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
+              <div style="width: 32px; height: 32px; background: white; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #0f172a;">
+                <i class="fas fa-graduation-cap"></i>
+              </div>
+              <h5 class="mb-0" id="footerJudulText">UPTD SDN 271 Mario</h5>
+            </div>
+            <p class="small" id="footerAlamatText">Desa Mario, Kec. Libureng, Kab. Bone, Sulawesi Selatan</p>
+          </div>
+
+          <div class="col-md-2 mb-4">
+            <h5>Navigasi</h5>
+            <ul class="list-unstyled">
+              <li class="mb-2"><a href="#" onclick="switchPage('beranda'); return false;">Beranda</a></li>
+              <li class="mb-2"><a href="#" onclick="switchPage('alur'); return false;">Alur</a></li>
+              <li class="mb-2"><a href="#" onclick="switchPage('daftar'); return false;">Daftar</a></li>
+              <li class="mb-2"><a href="#" onclick="switchPage('status'); return false;">Cek Status</a></li>
+            </ul>
+          </div>
+
+          <div class="col-md-3 mb-4">
+            <h5>Kontak</h5>
+            <ul class="list-unstyled" id="footerContactList">
+              <li class="mb-2"><i class="fas fa-phone me-2"></i> <span id="footerTelpText">0812-3456-7890</span></li>
+              <li class="mb-2"><i class="fas fa-envelope me-2"></i> <span id="footerEmailText">sdn271mario@gmail.com</span></li>
+            </ul>
+          </div>
+
+          <div class="col-md-3">
+            <h5>Sosial Media</h5>
+            <div class="d-flex gap-3 mt-3" id="footerSocialLinks"></div>
+          </div>
+        </div>
+        <div id="footerHakCiptaText" style="border-top: 1px solid #334155; margin-top: 40px; padding-top: 20px; text-align: center; font-size: 0.85rem;">
+          © 2026 Panitia SPMB UPTD SDN 271 Mario. Hak Cipta Dilindungi.
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ================= MODAL LOGIN ADMIN ================= -->
+  <div class="modal fade" id="loginModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title fw-bold">Login Admin</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body pt-3">
+          <!-- Kotak Info Akun Demo (HANYA tampil jika IS_PREVIEW === true) -->
+          <div id="demoLoginHint" class="alert alert-info py-2 px-3 mb-3 text-xs border-0" style="display: none; border-radius: 10px;">
+            <div class="fw-bold mb-1"><i class="fas fa-info-circle me-1"></i> Akun Demo (Preview):</div>
+            <div>Email: <code>admin@sdn271mario.sch.id</code></div>
+            <div>Pass: <code>admin123</code></div>
+          </div>
+
+          <form id="loginForm" onsubmit="handleLoginSubmit(event)">
+            <div class="mb-3">
+              <div class="input-group">
+                <span class="input-group-text bg-light border-0"><i class="fas fa-envelope text-muted"></i></span>
+                <input type="email" class="form-control bg-light border-0" id="adminUsername" placeholder="Email Admin" required>
+              </div>
+            </div>
+            <div class="mb-3">
+              <div class="input-group">
+                <span class="input-group-text bg-light border-0"><i class="fas fa-key text-muted"></i></span>
+                <input type="password" class="form-control bg-light border-0" id="adminPass" placeholder="Password" required>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 rounded-3 fw-bold py-2">Masuk Dashboard</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ADMIN SECTION ================= -->
+  <div id="admin-section">
+    <div id="wrapper">
+
+      <!-- Fixed Left Sidebar (Desktop) -->
+      <div id="sidebar-wrapper">
+        <div class="sidebar-brand">
+          <div class="brand-icon"><i class="fas fa-shapes"></i></div>
+          <div class="brand-text" id="adminSidebarTitle">SPMB Admin</div>
+        </div>
+
+        <div class="sidebar-profile-card">
+          <div class="profile-img" id="sidebarAvatar">A</div>
+          <div class="profile-info overflow-hidden">
+            <h6 id="sidebarName" class="text-truncate">Administrator</h6>
+            <span id="sidebarRole">SUPER ADMIN</span>
+          </div>
+        </div>
+
+        <div class="sidebar-menu">
+          <div class="menu-label">Menu Utama</div>
+          <a href="#" class="menu-item active" data-tab="dashboard" onclick="showAdminTab('dashboard'); setActiveMenu(this); return false;">
+            <i class="fas fa-home"></i> <span>Dashboard</span>
+          </a>
+          <a href="#" class="menu-item" data-tab="builder" onclick="showAdminTab('builder'); setActiveMenu(this); return false;">
+            <i class="fas fa-sliders-h"></i> <span>Konfigurasi Form</span>
+          </a>
+          <a href="#" class="menu-item" data-tab="configWeb" onclick="showAdminTab('configWeb'); setActiveMenu(this); return false;">
+            <i class="fas fa-desktop"></i> <span>Tampilan Website</span>
+          </a>
+
+          <div class="menu-label mt-4">Sistem</div>
+          <a href="#" class="menu-item" style="color: #ef4444;" onclick="logoutAdmin(); return false;">
+            <i class="fas fa-power-off"></i> <span>Log Out</span>
+          </a>
+        </div>
+
+        <div class="sidebar-footer">SPMB System v2.0 • 2026</div>
+      </div>
+
+      <!-- Mobile Floating Bottom Bar (HP) -->
+      <div class="admin-mobile-bottom-nav">
+        <button type="button" class="mobile-nav-btn active" data-tab="dashboard" onclick="showAdminTab('dashboard'); syncMobileNav('dashboard');">
+          <i class="fas fa-home"></i>
+          <span>Dashboard</span>
+        </button>
+        <button type="button" class="mobile-nav-btn" data-tab="builder" onclick="showAdminTab('builder'); syncMobileNav('builder');">
+          <i class="fas fa-sliders-h"></i>
+          <span>Form</span>
+        </button>
+        <button type="button" class="mobile-nav-btn" data-tab="configWeb" onclick="showAdminTab('configWeb'); syncMobileNav('configWeb');">
+          <i class="fas fa-desktop"></i>
+          <span>Website</span>
+        </button>
+        <button type="button" class="mobile-nav-btn text-rose-400" onclick="logoutAdmin();">
+          <i class="fas fa-power-off"></i>
+          <span>Keluar</span>
+        </button>
+      </div>
+
+      <!-- Page Content Wrapper -->
+      <div id="page-content-wrapper">
+        <div id="admin-navbar-container"></div>
+        <div id="admin-main-content" class="container-fluid px-4 py-4"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- External Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.14.0/Sortable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <!-- Main Application Script (ES Module + Firebase + Dual-Mode) -->
+  <script type="module">
+    // =========================================================================
+    // SAKLAR DEPLOYMENT & KONFIGURASI FIREBASE
+    // =========================================================================
+    const IS_PREVIEW = false; // Ubah menjadi false SAAT DEPLOY / PUBLISH agar terhubung murni ke Firebase tanpa data dummy
+
+    // PASTE FIREBASE CONFIG ANDA DI SINI
+    const firebaseConfig = {
+      apiKey: "AIzaSyDPOsqvr3-1pR3vxp9WT7JjJE9wi5vPT_g",
+  authDomain: "spmb-790f9.firebaseapp.com",
+  projectId: "spmb-790f9",
+  storageBucket: "spmb-790f9.firebasestorage.app",
+  messagingSenderId: "1060986320307",
+  appId: "1:1060986320307:web:1fdcfa1ab9a2db047d87c6"
+    };
+
+    // Import Firebase SDK v10 (Modular CDN)
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      getDocs,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      orderBy
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // =========================================================================
+    // KONFIGURASI DEFAULT TAMPILAN (UI FALLBACK)
+    // =========================================================================
+    const DEFAULT_WEB_CONFIG = {
+      appName: "SPMB 2026",
+      judulSidebar: "SPMB Admin",
+      pendaftaranStatus: "dibuka",
+      logoUrl: "",
+      heroImageUrl: "https://img.freepik.com/free-vector/happy-students-with-backpacks-books_74855-5853.jpg",
+      teksHero: "Penerimaan Murid Baru Tahun Ajaran 2026/2027",
+      heroBaris1: "Wujudkan Generasi",
+      heroBaris2: "Cerdas & Berkarakter",
+      heroSubteks: "Selamat datang di portal resmi Sistem Penerimaan Murid Baru (SPMB) UPTD SDN 271 Mario. Daftarkan putra-putri Anda secara mudah, cepat, dan transparan dari mana saja.",
+      footerJudul: "UPTD SDN 271 Mario",
+      footerEmail: "sdn271mario@gmail.com",
+      footerTelepon: "0812-3456-7890",
+      footerAlamat: "Desa Mario, Kec. Libureng, Kab. Bone, Sulawesi Selatan",
+      footerHakCipta: "© 2026 Panitia SPMB UPTD SDN 271 Mario. Hak Cipta Dilindungi.",
+      linkFb: "",
+      linkIg: "",
+      linkYt: "",
+      alur1_judul: "Isi Formulir",
+      alur1_desc: "Lengkapi data diri calon peserta didik dan orang tua secara online dengan benar.",
+      alur2_judul: "Unggah Berkas",
+      alur2_desc: "Upload dokumen persyaratan seperti Akta Kelahiran dan Kartu Keluarga.",
+      alur3_judul: "Verifikasi Panitia",
+      alur3_desc: "Panitia memverifikasi kelengkapan berkas. Simpan Kode Pendaftaran Anda.",
+      alur4_judul: "Pengumuman",
+      alur4_desc: "Cek status kelulusan secara berkala pada menu Cek Status menggunakan kode."
+    };
+
+    // =========================================================================
+    // INISIALISASI FIREBASE (HANYA JIKA IS_PREVIEW === false)
+    // =========================================================================
+    let app = null;
+    let auth = null;
+    let db = null;
+    let currentAdminUser = null;
+    let unsubscribePendaftar = null;
+
+    if (!IS_PREVIEW) {
+      try {
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+      } catch (err) {
+        console.error("Gagal menginisialisasi Firebase:", err);
+      }
+    }
+
+    // =========================================================================
+    // STATE IN-MEMORY KHUSUS MODE PREVIEW (HANYA AKTIF JIKA IS_PREVIEW === true)
+    // =========================================================================
+    const previewMemoryState = IS_PREVIEW ? {
+      loggedIn: false,
+      webConfig: { ...DEFAULT_WEB_CONFIG },
+      formConfig: [
+        { label: "Nama Lengkap Calon Siswa", type: "text", options: "", width: "6", required: true },
+        { label: "NISN", type: "number", options: "", width: "6", required: true },
+        { label: "Jenis Kelamin", type: "dropdown", options: "Laki-laki, Perempuan", width: "4", required: true },
+        { label: "Tanggal Lahir", type: "date", options: "", width: "4", required: true },
+        { label: "No. WhatsApp Orang Tua", type: "number", options: "", width: "4", required: true },
+        { label: "Nama Orang Tua / Wali", type: "text", options: "", width: "6", required: true },
+        { label: "Alamat Lengkap", type: "textarea", options: "", width: "6", required: true },
+        { label: "Upload Kartu Keluarga / Akta", type: "file", options: "", width: "12", required: true }
+      ],
+      pendaftar: [
+        {
+          kodePendaftaran: "SPMB-2026-0001",
+          nama: "Ahmad Fauzan",
+          nisn: "0184920192",
+          status: "Diterima",
+          catatanAdmin: "Berkas lengkap dan memenuhi syarat usia masuk sekolah dasar.",
+          tanggalDaftar: "2026-06-12 09:15",
+          createdAt: 1781226900000,
+          jawabanForm: {
+            "Nama Lengkap Calon Siswa": "Ahmad Fauzan",
+            "NISN": "0184920192",
+            "Jenis Kelamin": "Laki-laki",
+            "Tanggal Lahir": "2019-05-14",
+            "No. WhatsApp Orang Tua": "081244556677",
+            "Nama Orang Tua / Wali": "Bapak Hendra Wijaya",
+            "Alamat Lengkap": "Dusun Mario Utara, Desa Mario"
+          },
+          berkas: {
+            "Upload Kartu Keluarga / Akta": {
+              name: "KK_Ahmad_Fauzan.svg",
+              type: "image/svg+xml",
+              dataUrl: "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='360'%3E%3Crect width='100%25' height='100%25' fill='%23eff6ff'/%3E%3Crect x='24' y='24' width='552' height='312' rx='16' fill='white' stroke='%232563eb' stroke-width='2'/%3E%3Ctext x='300' y='150' font-size='22' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='%231e3a8a'%3EDOKUMEN SIMULASI (PREVIEW)%3C/text%3E%3Ctext x='300' y='190' font-size='16' font-family='sans-serif' text-anchor='middle' fill='%23475569'%3EKartu Keluarga - Ahmad Fauzan (SPMB-2026-0001)%3C/text%3E%3C/svg%3E"
+            }
+          }
+        },
+        {
+          kodePendaftaran: "SPMB-2026-0002",
+          nama: "Siti Nurhaliza",
+          nisn: "0185739201",
+          status: "Perbaikan",
+          catatanAdmin: "Mohon unggah ulang dokumen Kartu Keluarga yang lebih jelas terbaca.",
+          tanggalDaftar: "2026-06-13 10:40",
+          createdAt: 1781318400000,
+          jawabanForm: {
+            "Nama Lengkap Calon Siswa": "Siti Nurhaliza",
+            "NISN": "0185739201",
+            "Jenis Kelamin": "Perempuan",
+            "Tanggal Lahir": "2019-08-22",
+            "No. WhatsApp Orang Tua": "085299887766",
+            "Nama Orang Tua / Wali": "Ibu Rahmawati",
+            "Alamat Lengkap": "Dusun Mario Selatan, Desa Mario"
+          },
+          berkas: {}
+        }
+      ]
+    } : null;
+
+    // =========================================================================
+    // VARIABEL GLOBAL APLIKASI
+    // =========================================================================
+    let formConfig = [];
+    let currentWebConfig = { ...DEFAULT_WEB_CONFIG };
+    let fileUploadCache = {};
+    let cachedPendaftar = [];
+    let filteredPendaftar = [];
+    let currentPage = 1;
+    let itemsPerPage = 10;
+
+    // =========================================================================
+    // PWA SERVICE WORKER REGISTRATION (BLOB)
+    // =========================================================================
+    function registerInlineServiceWorker() {
+      try {
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+          const swCode = `
+            const CACHE_NAME = 'spmb-sdn271-v1';
+            self.addEventListener('install', (event) => {
+              self.skipWaiting();
+            });
+            self.addEventListener('activate', (event) => {
+              event.waitUntil(clients.claim());
+            });
+            self.addEventListener('fetch', (event) => {
+              if (event.request.method !== 'GET') return;
+              event.respondWith(
+                fetch(event.request).catch(() => caches.match(event.request))
+              );
+            });
+          `;
+          const blob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(blob);
+          navigator.serviceWorker.register(swUrl).catch(() => {
+            // Abaikan secara halus pada lingkungan sandbox/iframe
+          });
+        }
+      } catch (e) {
+        // Safe fallback
+      }
+    }
+
+    // =========================================================================
+    // TAILWIND & AOS INIT
+    // =========================================================================
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: { primary: '#2563eb', secondary: '#64748b' },
+            animation: {
+              'fade-in-up': 'fadeInUp 0.4s ease-out',
+              'scale-in': 'scaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1)'
+            },
+            keyframes: {
+              fadeInUp: {
+                '0%': { opacity: '0', transform: 'translateY(10px)' },
+                '100%': { opacity: '1', transform: 'translateY(0)' }
+              },
+              scaleIn: {
+                '0%': { opacity: '0', transform: 'scale(0.95)' },
+                '100%': { opacity: '1', transform: 'scale(1)' }
+              }
+            }
+          }
+        }
+      };
+    }
+
+    if (typeof AOS !== 'undefined') {
+      AOS.init({ once: true, offset: 50, duration: 750 });
+    }
+
+    // =========================================================================
+    // ADMIN TEMPLATES
+    // =========================================================================
+    const AdminTemplates = {
+      navbar: `
+      <nav class="w-full bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40 px-4 md:px-6 py-4 flex items-center justify-between transition-all duration-300">
+        <div class="flex items-center gap-3 md:gap-4">
+          <button onclick="toggleSidebar()" class="p-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-full transition-all lg:hidden" title="Menu Sidebar">
+            <i class="fas fa-bars text-lg"></i>
+          </button>
+
+          <button onclick="toggleSidebarDesktop()" class="hidden lg:block p-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-full transition-all mr-1" title="Kecilkan/Lebarkan Sidebar">
+            <i class="fas fa-outdent text-lg transform transition-transform duration-300" id="btnToggleDesktop"></i>
+          </button>
+
+          <div class="flex flex-col">
+            <h1 class="text-lg md:text-xl font-bold text-slate-800 tracking-tight mb-0" id="pageTitle">Dashboard Overview</h1>
+            <p class="text-xs text-slate-500 font-medium mb-0" id="pageSubtitle">Pantau aktivitas pendaftaran terkini</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 md:gap-3">
+          ${IS_PREVIEW ? `
+          <span class="hidden sm:inline-flex items-center gap-1.5 bg-amber-50 border border-amber-200 text-amber-700 px-3 py-1 rounded-full text-xs font-bold">
+            <i class="fas fa-flask"></i> Preview Mode
+          </span>` : ''}
+          <div class="flex items-center gap-2 bg-emerald-50 border border-emerald-100 px-3 py-1.5 rounded-full">
+            <span class="relative flex h-2.5 w-2.5">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+            </span>
+            <span class="text-xs font-bold text-emerald-700">Live System</span>
+          </div>
+        </div>
+      </nav>`,
+
+      dashboard: `
+      <div id="view-dashboard" class="animate-fade-in-up relative">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow group">
+            <div class="flex justify-between items-start mb-4">
+              <div class="p-3 bg-blue-50 text-blue-600 rounded-xl group-hover:bg-blue-600 group-hover:text-white transition-colors"><i class="fas fa-users text-xl"></i></div>
+              <span class="flex items-center gap-1 text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-md"><i class="fas fa-arrow-up"></i> Live</span>
+            </div>
+            <div class="text-slate-500 text-sm font-medium mb-1">Total Pendaftar</div>
+            <div class="text-3xl font-extrabold text-slate-800" id="statTotal">0</div>
+          </div>
+
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow group">
+            <div class="flex justify-between items-start mb-4">
+              <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl group-hover:bg-emerald-600 group-hover:text-white transition-colors"><i class="fas fa-check-circle text-xl"></i></div>
+              <span class="text-xs font-bold text-slate-400">Terverifikasi</span>
+            </div>
+            <div class="text-slate-500 text-sm font-medium mb-1">Siswa Diterima</div>
+            <div class="text-3xl font-extrabold text-emerald-600" id="statDiterima">0</div>
+          </div>
+
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow group">
+            <div class="flex justify-between items-start mb-4">
+              <div class="p-3 bg-amber-50 text-amber-600 rounded-xl group-hover:bg-amber-600 group-hover:text-white transition-colors"><i class="fas fa-clock text-xl"></i></div>
+              <span class="flex items-center gap-1 text-xs font-bold text-amber-600 bg-amber-50 px-2 py-1 rounded-md"><i class="fas fa-exclamation-circle"></i> Perlu Review</span>
+            </div>
+            <div class="text-slate-500 text-sm font-medium mb-1">Menunggu Verifikasi</div>
+            <div class="text-3xl font-extrabold text-amber-500" id="statPending">0</div>
+          </div>
+        </div>
+
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800 mb-0">Data Pendaftar Terbaru</h2>
+            <p class="text-sm text-slate-500 mb-0">Kelola data calon siswa yang masuk secara real-time.</p>
+          </div>
+
+          <div class="flex gap-2 flex-wrap">
+            <button onclick="downloadExcelReport()" class="px-4 py-2.5 bg-emerald-600 border border-emerald-600 text-white text-sm font-bold rounded-xl shadow-lg shadow-emerald-600/20 hover:bg-emerald-700 transition-all flex items-center gap-2">
+              <i class="fas fa-file-excel"></i> Export Excel
+            </button>
+
+            <button onclick="loadAdminData()" class="px-5 py-2.5 bg-white border border-slate-200 text-slate-600 text-sm font-bold rounded-xl shadow-sm hover:bg-slate-50 hover:text-blue-600 hover:border-blue-200 transition-all flex items-center gap-2 group">
+              <i class="fas fa-sync-alt group-hover:rotate-180 transition-transform duration-500"></i> Refresh Data
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden mb-10">
+          <div class="p-4 border-b border-slate-100 flex flex-col md:flex-row justify-between items-center gap-4 bg-slate-50/50">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-slate-500 uppercase">Show</span>
+              <select id="entriesPerPage" onchange="changeEntries(this.value)" class="bg-white border border-slate-300 text-slate-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2">
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+                <option value="all">Semua</option>
+              </select>
+              <span class="text-xs font-bold text-slate-500 uppercase">Entries</span>
+            </div>
+
+            <div class="relative w-full md:w-72">
+              <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                <i class="fas fa-search text-slate-400"></i>
+              </div>
+              <input type="text" id="searchInput" onkeyup="handleSearch(this.value)" class="bg-white border border-slate-300 text-slate-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full pl-10 p-2" placeholder="Cari Nama / NISN / Kode...">
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500 font-bold">
+                  <th class="px-6 py-4">Profil Siswa</th>
+                  <th class="px-6 py-4">ID Pendaftaran</th>
+                  <th class="px-6 py-4">Status</th>
+                  <th class="px-6 py-4 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="dataGridContainer" class="divide-y divide-slate-100">
+                <tr><td colspan="4" class="px-6 py-12 text-center text-slate-400">Memuat data...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="px-6 py-4 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center gap-4 bg-slate-50/30">
+            <div class="text-sm text-slate-500">
+              Menampilkan <span id="showStart" class="font-bold text-slate-800">0</span> sampai <span id="showEnd" class="font-bold text-slate-800">0</span> dari <span id="showTotal" class="font-bold text-slate-800">0</span> data
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btnPrev" onclick="changePage('prev')" class="px-3 py-1.5 text-sm font-medium text-slate-600 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed">
+                Previous
+              </button>
+              <span id="pageIndicator" class="px-3 py-1.5 text-sm font-bold text-blue-600 bg-blue-50 border border-blue-100 rounded-lg">
+                Page 1
+              </span>
+              <button id="btnNext" onclick="changePage('next')" class="px-3 py-1.5 text-sm font-medium text-slate-600 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed">
+                Next
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal Detail Pendaftar -->
+        <div id="detailModalBackdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[1000] hidden flex items-center justify-center p-4 transition-all duration-300 opacity-0" onclick="closeDetailModal()">
+          <div id="detailModalContent" class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl transform scale-95 transition-all duration-300 relative overflow-hidden flex flex-col max-h-[90vh]" onclick="event.stopPropagation()">
+            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+              <h3 class="font-bold text-slate-800 text-lg flex items-center gap-2 mb-0"><i class="fas fa-id-card text-blue-500"></i> Detail Pendaftar</h3>
+              <button onclick="closeDetailModal()" class="w-8 h-8 rounded-full bg-white border border-slate-200 text-slate-400 hover:text-rose-500 hover:bg-rose-50 hover:border-rose-200 transition-all flex items-center justify-center"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="p-6 overflow-y-auto" id="modalBodyHtml"></div>
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-between items-center gap-3" id="modalDetailFooter">
+              <button onclick="closeDetailModal()" class="px-4 py-2 rounded-lg bg-white border border-slate-300 text-slate-600 hover:bg-slate-50 font-bold text-sm ms-auto">Tutup</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal Update Status -->
+        <div id="statusModalBackdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[1050] hidden flex items-center justify-center p-4 transition-all duration-300 opacity-0" onclick="closeStatusModal()">
+          <div id="statusModalContent" class="bg-white w-full max-w-md rounded-2xl shadow-2xl transform scale-95 transition-all duration-300 overflow-hidden" onclick="event.stopPropagation()">
+            <div class="px-6 py-4 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
+              <h3 class="font-bold text-slate-800 text-lg mb-0">Update Status Verifikasi</h3>
+              <button onclick="closeStatusModal()" class="text-slate-400 hover:text-rose-500 transition-colors"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            <div class="p-6">
+              <input type="hidden" id="editKodePendaftaran">
+              <div class="mb-4">
+                <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Pilih Status</label>
+                <div class="grid grid-cols-3 gap-2">
+                  <button type="button" onclick="selectStatus('Diterima', this)" class="btn-status-opt p-2.5 border rounded-lg text-sm font-bold text-emerald-600 border-emerald-200 hover:bg-emerald-50 transition-all">Diterima</button>
+                  <button type="button" onclick="selectStatus('Perbaikan', this)" class="btn-status-opt p-2.5 border rounded-lg text-sm font-bold text-amber-600 border-amber-200 hover:bg-amber-50 transition-all">Perbaikan</button>
+                  <button type="button" onclick="selectStatus('Tidak Diterima', this)" class="btn-status-opt p-2.5 border rounded-lg text-sm font-bold text-rose-600 border-rose-200 hover:bg-rose-50 transition-all">Ditolak</button>
+                </div>
+                <input type="hidden" id="selectedStatus">
+              </div>
+              <div class="mb-2">
+                <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Catatan Admin</label>
+                <textarea id="editCatatan" class="w-full border border-slate-300 rounded-xl p-3 text-sm focus:ring-2 focus:ring-blue-500 outline-none transition-all" rows="4" placeholder="Tulis catatan verifikasi atau instruksi perbaikan untuk calon siswa..."></textarea>
+              </div>
+            </div>
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-2">
+              <button type="button" onclick="closeStatusModal()" class="px-4 py-2 bg-white border border-slate-300 text-slate-600 font-bold rounded-xl text-sm">Batal</button>
+              <button type="button" onclick="saveStatusChange()" class="px-6 py-2 bg-blue-600 text-white font-bold rounded-xl shadow-lg shadow-blue-600/20 hover:bg-blue-700 transition-all text-sm"><i class="fas fa-save me-2"></i> Simpan</button>
+            </div>
+          </div>
+        </div>
+      </div>`,
+
+      builder: `
+      <div id="view-builder" class="animate-fade-in-up">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+          <div>
+            <h4 class="text-xl font-bold text-slate-800 mb-0">Form Builder</h4>
+            <p class="text-sm text-slate-500 mb-0">Kustomisasi kolom dan urutan formulir pendaftaran.</p>
+          </div>
+          <button onclick="saveBuilderConfig()" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg shadow-blue-600/20 transition-all flex items-center gap-2">
+            <i class="fas fa-save"></i> Simpan Konfigurasi
+          </button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div class="lg:col-span-2">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+              <div id="builderList" class="flex flex-col gap-4 min-h-[200px]"></div>
+              <div class="mt-6 pt-6 border-t border-dashed border-slate-200 text-center">
+                <button onclick="addBuilderItem()" class="px-5 py-2.5 border-2 border-dashed border-blue-200 text-blue-600 font-bold rounded-xl hover:bg-blue-50 hover:border-blue-300 transition-all flex items-center gap-2 mx-auto">
+                  <i class="fas fa-plus-circle"></i> Tambah Pertanyaan Baru
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="lg:col-span-1">
+            <div class="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl p-6 text-white shadow-xl shadow-blue-900/10">
+              <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center text-2xl mb-4 backdrop-blur-sm">
+                <i class="fas fa-lightbulb"></i>
+              </div>
+              <h6 class="font-bold text-lg mb-4">Tips Konfigurasi</h6>
+              <ul class="space-y-3 text-sm text-blue-100/90 leading-relaxed list-disc pl-4">
+                <li>Geser ikon <b>grip</b> di sebelah kiri untuk mengubah urutan pertanyaan.</li>
+                <li>Gunakan tipe <b>Upload File</b> untuk berkas persyaratan (KK, Akta, Ijazah).</li>
+                <li>Sertakan pertanyaan dengan label mengandung <b>Nama</b> dan <b>NISN</b> untuk ringkasan tabel.</li>
+                <li>Klik <b>Simpan Konfigurasi</b> agar perubahan langsung aktif di formulir publik.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>`,
+
+      configWeb: `
+      <div id="view-config-web" class="animate-fade-in-up pb-10">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div>
+            <h4 class="text-xl font-bold text-slate-800 mb-0">Tampilan Website</h4>
+            <p class="text-sm text-slate-500 mb-0">Ubah konten halaman depan publik secara real-time.</p>
+          </div>
+          <button onclick="submitWebConfig()" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg shadow-blue-600/20 transition-all flex items-center gap-2">
+            <i class="fas fa-save"></i> Simpan Perubahan
+          </button>
+        </div>
+
+        <form id="formConfigWeb">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+              <h6 class="font-bold text-slate-800 border-b pb-2 mb-4 uppercase text-xs tracking-wider text-blue-600">
+                <i class="fas fa-id-card me-2"></i> Identitas & Hero
+              </h6>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Nama Aplikasi (Navbar)</label>
+                  <input type="text" name="appName" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 focus:bg-white focus:border-blue-500 transition-colors" placeholder="SPMB 2026">
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Judul Sidebar Admin</label>
+                  <input type="text" name="judulSidebar" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 focus:bg-white focus:border-blue-500 transition-colors" placeholder="SPMB Admin">
+                </div>
+              </div>
+
+              <div class="mb-4">
+                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Status Pendaftaran</label>
+                <select name="pendaftaranStatus" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 focus:bg-white focus:border-blue-500">
+                  <option value="dibuka">DIBUKA (Tombol & Formulir Aktif)</option>
+                  <option value="ditutup">DITUTUP (Formulir Pendaftaran Nonaktif)</option>
+                </select>
+              </div>
+
+              <div class="mb-4">
+                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Logo URL (Opsional)</label>
+                <input type="text" name="logoUrl" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 focus:bg-white focus:border-blue-500 transition-colors" placeholder="https://...">
+              </div>
+              <div class="mb-4">
+                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Gambar Hero URL (Kanan)</label>
+                <input type="text" name="heroImageUrl" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 focus:bg-white focus:border-blue-500 transition-colors" placeholder="https://...">
+              </div>
+
+              <div class="mb-4">
+                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Badge Hero (Teks Kecil Atas)</label>
+                <input type="text" name="teksHero" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 focus:bg-white focus:border-blue-500 transition-colors" placeholder="Penerimaan Murid Baru">
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Headline Baris 1</label>
+                  <input type="text" name="heroBaris1" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 focus:bg-white focus:border-blue-500 transition-colors">
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Headline Baris 2 (Warna Utama)</label>
+                  <input type="text" name="heroBaris2" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 focus:bg-white focus:border-blue-500 transition-colors">
+                </div>
+              </div>
+              <div class="mb-2">
+                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Subteks Hero</label>
+                <textarea name="heroSubteks" rows="3" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 focus:bg-white focus:border-blue-500 transition-colors"></textarea>
+              </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+              <h6 class="font-bold text-slate-800 border-b pb-2 mb-4 uppercase text-xs tracking-wider text-blue-600">
+                <i class="fas fa-address-book me-2"></i> Kontak & Footer
+              </h6>
+
+              <div class="mb-4">
+                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Judul Sekolah / Footer</label>
+                <input type="text" name="footerJudul" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 focus:bg-white focus:border-blue-500 transition-colors">
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Email</label>
+                  <input type="text" name="footerEmail" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 focus:bg-white focus:border-blue-500 transition-colors">
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Telepon / WhatsApp</label>
+                  <input type="text" name="footerTelepon" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 focus:bg-white focus:border-blue-500 transition-colors">
+                </div>
+              </div>
+              <div class="mb-4">
+                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Alamat Lengkap</label>
+                <textarea name="footerAlamat" rows="2" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 focus:bg-white focus:border-blue-500 transition-colors"></textarea>
+              </div>
+              <div class="mb-4">
+                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Teks Copyright</label>
+                <input type="text" name="footerHakCipta" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 focus:bg-white focus:border-blue-500 transition-colors">
+              </div>
+
+              <div class="mt-6 pt-4 border-t border-dashed border-slate-200">
+                <p class="text-[10px] font-bold text-slate-400 uppercase mb-3">Link Sosial Media (Kosongkan jika tidak ada)</p>
+                <div class="space-y-3">
+                  <div class="flex items-center gap-3">
+                    <i class="fab fa-facebook text-blue-600 w-6 text-center text-lg"></i>
+                    <input type="text" name="linkFb" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-slate-50" placeholder="https://facebook.com/...">
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <i class="fab fa-instagram text-rose-500 w-6 text-center text-lg"></i>
+                    <input type="text" name="linkIg" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-slate-50" placeholder="https://instagram.com/...">
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <i class="fab fa-youtube text-red-600 w-6 text-center text-lg"></i>
+                    <input type="text" name="linkYt" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-slate-50" placeholder="https://youtube.com/...">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 lg:col-span-2">
+              <h6 class="font-bold text-slate-800 border-b pb-2 mb-4 uppercase text-xs tracking-wider text-blue-600">
+                <i class="fas fa-list-ol me-2"></i> Edit Alur Pendaftaran (4 Langkah)
+              </h6>
+              <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="p-4 border border-slate-200 rounded-xl bg-slate-50 relative">
+                  <div class="absolute -top-3 left-4 bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded">STEP 1</div>
+                  <div class="mt-2">
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Judul</label>
+                    <input type="text" name="alur1_judul" class="w-full text-sm border border-slate-300 rounded mb-2 px-2 py-1 font-bold text-slate-700">
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Deskripsi</label>
+                    <textarea name="alur1_desc" class="w-full text-xs border border-slate-300 rounded px-2 py-1 bg-white" rows="3"></textarea>
+                  </div>
+                </div>
+                <div class="p-4 border border-slate-200 rounded-xl bg-slate-50 relative">
+                  <div class="absolute -top-3 left-4 bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded">STEP 2</div>
+                  <div class="mt-2">
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Judul</label>
+                    <input type="text" name="alur2_judul" class="w-full text-sm border border-slate-300 rounded mb-2 px-2 py-1 font-bold text-slate-700">
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Deskripsi</label>
+                    <textarea name="alur2_desc" class="w-full text-xs border border-slate-300 rounded px-2 py-1 bg-white" rows="3"></textarea>
+                  </div>
+                </div>
+                <div class="p-4 border border-slate-200 rounded-xl bg-slate-50 relative">
+                  <div class="absolute -top-3 left-4 bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded">STEP 3</div>
+                  <div class="mt-2">
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Judul</label>
+                    <input type="text" name="alur3_judul" class="w-full text-sm border border-slate-300 rounded mb-2 px-2 py-1 font-bold text-slate-700">
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Deskripsi</label>
+                    <textarea name="alur3_desc" class="w-full text-xs border border-slate-300 rounded px-2 py-1 bg-white" rows="3"></textarea>
+                  </div>
+                </div>
+                <div class="p-4 border border-slate-200 rounded-xl bg-slate-50 relative">
+                  <div class="absolute -top-3 left-4 bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded">STEP 4</div>
+                  <div class="mt-2">
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Judul</label>
+                    <input type="text" name="alur4_judul" class="w-full text-sm border border-slate-300 rounded mb-2 px-2 py-1 font-bold text-slate-700">
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Deskripsi</label>
+                    <textarea name="alur4_desc" class="w-full text-xs border border-slate-300 rounded px-2 py-1 bg-white" rows="3"></textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>`
+    };
+
+    // =========================================================================
+    // DATA LAYER ABSTRACTION (DUAL-MODE: PREVIEW IN-MEMORY VS FIRESTORE PURE)
+    // =========================================================================
+    const DataService = {
+      async fetchWebConfig() {
+        if (IS_PREVIEW) {
+          return { ...previewMemoryState.webConfig };
+        }
+        try {
+          if (!db) return { ...DEFAULT_WEB_CONFIG };
+          const snap = await getDoc(doc(db, "konfigurasi", "tampilan_web"));
+          if (snap.exists()) {
+            return { ...DEFAULT_WEB_CONFIG, ...snap.data() };
+          }
+          return { ...DEFAULT_WEB_CONFIG };
+        } catch (err) {
+          console.error("Error fetchWebConfig:", err);
+          return { ...DEFAULT_WEB_CONFIG };
+        }
+      },
+
+      async saveWebConfig(data) {
+        if (IS_PREVIEW) {
+          previewMemoryState.webConfig = { ...data };
+          return { success: true };
+        }
+        if (!auth || !auth.currentUser) {
+          return { success: false, message: "Sesi admin tidak valid. Silakan login kembali." };
+        }
+        try {
+          await setDoc(doc(db, "konfigurasi", "tampilan_web"), data, { merge: true });
+          return { success: true };
+        } catch (err) {
+          return { success: false, message: err.message };
+        }
+      },
+
+      async fetchFormConfig() {
+        if (IS_PREVIEW) {
+          return JSON.parse(JSON.stringify(previewMemoryState.formConfig));
+        }
+        try {
+          if (!db) return [];
+          const snap = await getDoc(doc(db, "konfigurasi", "form_builder"));
+          if (snap.exists() && Array.isArray(snap.data().fields)) {
+            return snap.data().fields;
+          }
+          return [];
+        } catch (err) {
+          console.error("Error fetchFormConfig:", err);
+          return [];
+        }
+      },
+
+      async saveFormConfig(fields) {
+        if (IS_PREVIEW) {
+          previewMemoryState.formConfig = JSON.parse(JSON.stringify(fields));
+          return { success: true };
+        }
+        if (!auth || !auth.currentUser) {
+          return { success: false, message: "Sesi admin tidak valid. Silakan login kembali." };
+        }
+        try {
+          await setDoc(doc(db, "konfigurasi", "form_builder"), {
+            fields: fields,
+            updatedAt: Date.now()
+          });
+          return { success: true };
+        } catch (err) {
+          return { success: false, message: err.message };
+        }
+      },
+
+      async createPendaftaran(payload) {
+        const randomNum = Math.floor(1000 + Math.random() * 9000);
+        const kode = `SPMB-2026-${randomNum}`;
+        const nowStr = new Date().toLocaleString("id-ID", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+
+        const docData = {
+          kodePendaftaran: kode,
+          nama: payload.nama || "Calon Siswa",
+          nisn: payload.nisn || "-",
+          status: "Pending",
+          catatanAdmin: "",
+          tanggalDaftar: nowStr,
+          createdAt: Date.now(),
+          jawabanForm: payload.jawabanForm || {},
+          berkas: payload.berkas || {}
+        };
+
+        if (IS_PREVIEW) {
+          previewMemoryState.pendaftar.unshift(docData);
+          return { success: true, kodePendaftaran: kode };
+        }
+
+        try {
+          await setDoc(doc(db, "pendaftar", kode), docData);
+          return { success: true, kodePendaftaran: kode };
+        } catch (err) {
+          return { success: false, message: err.message };
+        }
+      },
+
+      async getPendaftarByKode(kodeRaw) {
+        const kode = String(kodeRaw || "").trim().toUpperCase();
+        if (!kode) return { success: false, message: "Kode pendaftaran tidak boleh kosong." };
+
+        if (IS_PREVIEW) {
+          const found = previewMemoryState.pendaftar.find(
+            (item) => String(item.kodePendaftaran).toUpperCase() === kode
+          );
+          if (!found) return { success: false, message: "Kode pendaftaran tidak ditemukan." };
+          return { success: true, data: JSON.parse(JSON.stringify(found)) };
+        }
+
+        try {
+          const snap = await getDoc(doc(db, "pendaftar", kode));
+          if (!snap.exists()) {
+            return { success: false, message: "Kode pendaftaran tidak ditemukan dalam database." };
+          }
+          return { success: true, data: snap.data() };
+        } catch (err) {
+          return { success: false, message: err.message };
+        }
+      },
+
+      async updatePerbaikanPendaftar(kodeRaw, payload) {
+        const kode = String(kodeRaw || "").trim().toUpperCase();
+
+        if (IS_PREVIEW) {
+          const idx = previewMemoryState.pendaftar.findIndex(
+            (item) => String(item.kodePendaftaran).toUpperCase() === kode
+          );
+          if (idx === -1) return { success: false, message: "Data tidak ditemukan." };
+          const existing = previewMemoryState.pendaftar[idx];
+          previewMemoryState.pendaftar[idx] = {
+            ...existing,
+            nama: payload.nama || existing.nama,
+            nisn: payload.nisn || existing.nisn,
+            status: "Pending",
+            catatanAdmin: "Data perbaikan telah dikirim pendaftar, menunggu verifikasi ulang.",
+            jawabanForm: payload.jawabanForm,
+            berkas: { ...(existing.berkas || {}), ...(payload.berkas || {}) }
+          };
+          return { success: true };
+        }
+
+        try {
+          const docRef = doc(db, "pendaftar", kode);
+          const snap = await getDoc(docRef);
+          if (!snap.exists()) {
+            return { success: false, message: "Data pendaftar tidak ditemukan." };
+          }
+          const existing = snap.data();
+          if (existing.status !== "Perbaikan") {
+            return { success: false, message: "Perbaikan hanya diizinkan jika status adalah Perbaikan." };
+          }
+
+          await updateDoc(docRef, {
+            nama: payload.nama || existing.nama,
+            nisn: payload.nisn || existing.nisn,
+            status: "Pending",
+            catatanAdmin: "Data perbaikan telah dikirim pendaftar, menunggu verifikasi ulang.",
+            jawabanForm: payload.jawabanForm,
+            berkas: { ...(existing.berkas || {}), ...(payload.berkas || {}) }
+          });
+          return { success: true };
+        } catch (err) {
+          return { success: false, message: err.message };
+        }
+      },
+
+      async updateStatusAdmin(kode, status, catatan) {
+        if (IS_PREVIEW) {
+          const idx = previewMemoryState.pendaftar.findIndex(
+            (item) => String(item.kodePendaftaran) === String(kode)
+          );
+          if (idx === -1) return { success: false, message: "Data tidak ditemukan." };
+          previewMemoryState.pendaftar[idx].status = status;
+          previewMemoryState.pendaftar[idx].catatanAdmin = catatan;
+          return { success: true };
+        }
+
+        if (!auth || !auth.currentUser) {
+          return { success: false, message: "Akses ditolak. Silakan login kembali." };
+        }
+
+        try {
+          await updateDoc(doc(db, "pendaftar", kode), {
+            status: status,
+            catatanAdmin: catatan
+          });
+          return { success: true };
+        } catch (err) {
+          return { success: false, message: err.message };
+        }
+      },
+
+      async deletePendaftarAdmin(kode) {
+        if (IS_PREVIEW) {
+          previewMemoryState.pendaftar = previewMemoryState.pendaftar.filter(
+            (item) => String(item.kodePendaftaran) !== String(kode)
+          );
+          return { success: true };
+        }
+
+        if (!auth || !auth.currentUser) {
+          return { success: false, message: "Akses ditolak. Silakan login kembali." };
+        }
+
+        try {
+          await deleteDoc(doc(db, "pendaftar", kode));
+          return { success: true };
+        } catch (err) {
+          return { success: false, message: err.message };
+        }
+      }
+    };
+
+    // =========================================================================
+    // HELPER: KOMPRESI GAMBAR & PEMBUKA DOKUMEN AMAN
+    // =========================================================================
+    function compressImageToDataUrl(file, maxWidth = 1000, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = event.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function openDocumentSafe(dataUrlOrLink) {
+      if (!dataUrlOrLink) return;
+      if (dataUrlOrLink.startsWith("http://") || dataUrlOrLink.startsWith("https://")) {
+        window.open(dataUrlOrLink, "_blank", "noopener,noreferrer");
+        return;
+      }
+      try {
+        const parts = dataUrlOrLink.split(",");
+        const mimeMatch = parts[0].match(/:(.*?);/);
+        const mime = mimeMatch ? mimeMatch[1] : "application/octet-stream";
+        let byteString;
+        if (parts[0].includes("base64")) {
+          byteString = atob(parts[1]);
+        } else {
+          byteString = decodeURIComponent(parts[1]);
+        }
+        const ab = new ArrayBuffer(byteString.length);
+        const ia = new Uint8Array(ab);
+        for (let i = 0; i < byteString.length; i++) {
+          ia[i] = byteString.charCodeAt(i);
+        }
+        const blob = new Blob([ab], { type: mime });
+        const blobUrl = URL.createObjectURL(blob);
+        window.open(blobUrl, "_blank", "noopener,noreferrer");
+      } catch (e) {
+        window.open(dataUrlOrLink, "_blank", "noopener,noreferrer");
+      }
+    }
+
+    // =========================================================================
+    // INISIALISASI HALAMAN & AUTH LISTENER
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", async () => {
+      registerInlineServiceWorker();
+
+      // Tampilkan elemen UI khusus Mode Preview hanya jika IS_PREVIEW === true
+      const previewRibbon = document.getElementById("previewModeRibbon");
+      const demoLoginHint = document.getElementById("demoLoginHint");
+      if (IS_PREVIEW) {
+        if (previewRibbon) previewRibbon.style.display = "flex";
+        if (demoLoginHint) demoLoginHint.style.display = "block";
+      }
+
+      // Muat konfigurasi website & formulir
+      currentWebConfig = await DataService.fetchWebConfig();
+      applyPublicConfig(currentWebConfig);
+
+      formConfig = await DataService.fetchFormConfig();
+      renderUserForm(formConfig);
+
+      // Monitor sesi admin
+      if (!IS_PREVIEW && auth) {
+        onAuthStateChanged(auth, (user) => {
+          currentAdminUser = user;
+          if (user) {
+            enterAdminDashboard(user.email || "Administrator");
+          } else {
+            exitAdminDashboard();
+          }
+        });
+      }
+
+      // Efek scroll navbar publik
+      window.addEventListener("scroll", () => {
+        const nav = document.querySelector(".public-navbar");
+        if (nav) {
+          if (window.scrollY > 50) {
+            nav.classList.add("scrolled");
+          } else {
+            nav.classList.remove("scrolled");
+          }
+        }
+      });
+
+      // Tutup sidebar mobile saat klik area konten
+      const pageWrapper = document.getElementById("page-content-wrapper");
+      if (pageWrapper) {
+        pageWrapper.addEventListener("click", (e) => {
+          const wrapper = document.getElementById("wrapper");
+          const isMobile = window.innerWidth < 992;
+          const isSidebarOpen = wrapper.classList.contains("toggled");
+          const isToggleBtn = e.target.closest('button[onclick="toggleSidebar()"]');
+          if (isMobile && isSidebarOpen && !isToggleBtn) {
+            toggleSidebar();
+          }
+        });
+      }
+
+      // Auto-close navbar mobile saat klik di luar
+      const navBar = document.getElementById("navbarNav");
+      const navToggler = document.querySelector(".navbar-toggler");
+      if (navBar && navToggler) {
+        document.addEventListener("click", (event) => {
+          if (navBar.classList.contains("show") && !navBar.contains(event.target) && !navToggler.contains(event.target)) {
+            navToggler.click();
+          }
+        });
+      }
+    });
+
+    function enterAdminDashboard(emailOrName) {
+      document.getElementById("public-section").style.display = "none";
+      document.getElementById("admin-section").style.display = "block";
+      const ribbon = document.getElementById("previewModeRibbon");
+      if (ribbon) ribbon.classList.add("admin-active-ribbon");
+
+      const displayName = emailOrName.split("@")[0] || "Administrator";
+      document.getElementById("sidebarName").innerText = displayName;
+      document.getElementById("sidebarRole").innerText = "SUPER ADMIN";
+      document.getElementById("sidebarAvatar").innerText = displayName.charAt(0).toUpperCase();
+
+      showAdminTab("dashboard");
+    }
+
+    function exitAdminDashboard() {
+      if (unsubscribePendaftar) {
+        unsubscribePendaftar();
+        unsubscribePendaftar = null;
+      }
+      document.getElementById("admin-section").style.display = "none";
+      document.getElementById("public-section").style.display = "block";
+      const ribbon = document.getElementById("previewModeRibbon");
+      if (ribbon) ribbon.classList.remove("admin-active-ribbon");
+    }
+
+    // =========================================================================
+    // NAVIGASI PUBLIK (SPA) & KONFIGURASI TAMPILAN
+    // =========================================================================
+    function switchPage(pageId) {
+      document.querySelectorAll(".spa-section").forEach((el) => {
+        el.classList.remove("active-section");
+      });
+
+      const target = document.getElementById(pageId);
+      if (target) {
+        target.classList.add("active-section");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      document.querySelectorAll(".nav-link").forEach((link) => {
+        link.classList.remove("active-menu");
+        const onclickAttr = link.getAttribute("onclick");
+        if (onclickAttr && onclickAttr.includes(`'${pageId}'`)) {
+          link.classList.add("active-menu");
+        }
+      });
+
+      const navBar = document.getElementById("navbarNav");
+      if (navBar && navBar.classList.contains("show")) {
+        const toggler = document.querySelector(".navbar-toggler");
+        if (toggler) toggler.click();
+      }
+    }
+
+    function applyPublicConfig(conf) {
+      if (!conf) return;
+
+      // Logo & Navbar
+      const logoContainer = document.getElementById("navLogoContainer");
+      if (logoContainer) {
+        if (conf.logoUrl && conf.logoUrl.trim().length > 10) {
+          logoContainer.innerHTML = `<img src="${conf.logoUrl}" alt="Logo" style="width:100%; height:100%; object-fit:cover;">`;
+        } else {
+          logoContainer.innerHTML = `<i class="fas fa-graduation-cap"></i>`;
+        }
+      }
+
+      const navAppName = document.getElementById("navAppName");
+      const navSchoolSubtitle = document.getElementById("navSchoolSubtitle");
+      const adminSidebarTitle = document.getElementById("adminSidebarTitle");
+      if (navAppName) navAppName.innerText = conf.appName || "SPMB 2026";
+      if (navSchoolSubtitle) navSchoolSubtitle.innerText = conf.footerJudul || "UPTD SDN 271 Mario";
+      if (adminSidebarTitle) adminSidebarTitle.innerText = conf.judulSidebar || "SPMB Admin";
+
+      // Hero Section
+      const heroBadge = document.getElementById("heroBadgeText");
+      if (heroBadge) heroBadge.innerHTML = `<i class="fas fa-check-circle me-2"></i> ${conf.teksHero || ""}`;
+
+      const heroTitle = document.getElementById("heroTitleHeading");
+      if (heroTitle) {
+        heroTitle.innerHTML = `${conf.heroBaris1 || ""} <span style="color: var(--primary);">${conf.heroBaris2 || ""}</span>`;
+      }
+
+      const heroDesc = document.getElementById("heroSubteksDesc");
+      if (heroDesc) heroDesc.innerText = conf.heroSubteks || "";
+
+      const heroImg = document.getElementById("heroIllustrationImg");
+      if (heroImg && conf.heroImageUrl) heroImg.src = conf.heroImageUrl;
+
+      // Alur Step 1 - 4
+      for (let i = 1; i <= 4; i++) {
+        const tEl = document.getElementById(`alur${i}Title`);
+        const dEl = document.getElementById(`alur${i}Desc`);
+        if (tEl && conf[`alur${i}_judul`]) tEl.innerText = `${i}. ${conf[`alur${i}_judul`]}`;
+        if (dEl && conf[`alur${i}_desc`]) dEl.innerText = conf[`alur${i}_desc`];
+      }
+
+      // Footer
+      const footerJudul = document.getElementById("footerJudulText");
+      const footerAlamat = document.getElementById("footerAlamatText");
+      const footerTelp = document.getElementById("footerTelpText");
+      const footerEmail = document.getElementById("footerEmailText");
+      const footerHakCipta = document.getElementById("footerHakCiptaText");
+
+      if (footerJudul) footerJudul.innerText = conf.footerJudul || "";
+      if (footerAlamat) footerAlamat.innerText = conf.footerAlamat || "";
+      if (footerTelp) footerTelp.innerText = conf.footerTelepon || "-";
+      if (footerEmail) footerEmail.innerText = conf.footerEmail || "-";
+      if (footerHakCipta) footerHakCipta.innerText = conf.footerHakCipta || "";
+
+      const socialContainer = document.getElementById("footerSocialLinks");
+      if (socialContainer) {
+        let socialHtml = "";
+        if (conf.linkFb && conf.linkFb.trim().length > 2) {
+          socialHtml += `<a href="${conf.linkFb}" target="_blank" rel="noopener noreferrer" class="fs-5"><i class="fab fa-facebook"></i></a>`;
+        }
+        if (conf.linkIg && conf.linkIg.trim().length > 2) {
+          socialHtml += `<a href="${conf.linkIg}" target="_blank" rel="noopener noreferrer" class="fs-5"><i class="fab fa-instagram"></i></a>`;
+        }
+        if (conf.linkYt && conf.linkYt.trim().length > 2) {
+          socialHtml += `<a href="${conf.linkYt}" target="_blank" rel="noopener noreferrer" class="fs-5"><i class="fab fa-youtube"></i></a>`;
+        }
+        socialContainer.innerHTML = socialHtml || `<span class="small text-slate-500">Ikuti informasi resmi sekolah</span>`;
+      }
+
+      // Status Pendaftaran (Dibuka / Ditutup)
+      const isClosed = conf.pendaftaranStatus === "ditutup";
+      const navDaftarWrapper = document.getElementById("navDaftarWrapper");
+      const btnHeroDaftar = document.getElementById("btnHeroDaftar");
+      const daftarClosedContainer = document.getElementById("daftarClosedContainer");
+      const daftarOpenContainer = document.getElementById("daftarOpenContainer");
+
+      if (isClosed) {
+        if (navDaftarWrapper) navDaftarWrapper.style.display = "none";
+        if (btnHeroDaftar) {
+          btnHeroDaftar.className = "btn btn-secondary px-4 py-3 rounded-3 fw-bold";
+          btnHeroDaftar.disabled = true;
+          btnHeroDaftar.innerHTML = `<i class="fas fa-lock me-2"></i> Pendaftaran Ditutup`;
+        }
+        if (daftarClosedContainer) daftarClosedContainer.style.display = "block";
+        if (daftarOpenContainer) daftarOpenContainer.style.display = "none";
+      } else {
+        if (navDaftarWrapper) navDaftarWrapper.style.display = "block";
+        if (btnHeroDaftar) {
+          btnHeroDaftar.className = "btn-primary-custom";
+          btnHeroDaftar.disabled = false;
+          btnHeroDaftar.innerHTML = `Mulai Pendaftaran`;
+        }
+        if (daftarClosedContainer) daftarClosedContainer.style.display = "none";
+        if (daftarOpenContainer) daftarOpenContainer.style.display = "block";
+      }
+    }
+
+    // =========================================================================
+    // FORMULIR PUBLIK DINAMIS & UPLOAD BERKAS
+    // =========================================================================
+    function detectIcon(label) {
+      const lower = label.toLowerCase();
+      if (lower.includes("nama")) return "fas fa-user";
+      if (lower.includes("ibu") || lower.includes("ayah") || lower.includes("wali")) return "fas fa-user-friends";
+      if (lower.includes("telepon") || lower.includes("hp") || lower.includes("wa") || lower.includes("nomor")) return "fas fa-phone-alt";
+      if (lower.includes("email")) return "fas fa-envelope";
+      if (lower.includes("lahir") || lower.includes("tanggal") || lower.includes("tahun")) return "fas fa-calendar-alt";
+      if (lower.includes("alamat") || lower.includes("domisili") || lower.includes("tempat")) return "fas fa-map-marker-alt";
+      if (lower.includes("sekolah") || lower.includes("pendidikan") || lower.includes("kelas") || lower.includes("ijazah")) return "fas fa-school";
+      if (lower.includes("nisn") || lower.includes("nik") || lower.includes("nis")) return "fas fa-id-card";
+      if (lower.includes("kelamin")) return "fas fa-venus-mars";
+      if (lower.includes("agama")) return "fas fa-pray";
+      if (lower.includes("darah")) return "fas fa-heartbeat";
+      if (lower.includes("berat")) return "fas fa-weight";
+      if (lower.includes("tinggi")) return "fas fa-ruler-vertical";
+      if (lower.includes("hobi") || lower.includes("prestasi")) return "fas fa-star";
+      if (lower.includes("kerja") || lower.includes("profesi")) return "fas fa-briefcase";
+      return "fas fa-pen";
+    }
+
+    function renderUserForm(config) {
+      const container = document.getElementById("dynamicFormFields");
+      if (!container) return;
+
+      if (!config || config.length === 0) {
+        container.innerHTML = `
+          <div class="col-12 text-center py-5 text-slate-400">
+            <i class="fas fa-clipboard-list text-3xl mb-2"></i>
+            <p class="mb-0 fw-medium">Belum ada formulir pendaftaran yang dikonfigurasi.</p>
+          </div>`;
+        return;
+      }
+
+      let html = "";
+      config.forEach((field) => {
+        const reqAttr = field.required ? "required" : "";
+        const labelMark = field.required ? '<span class="text-danger">*</span>' : "";
+        const iconClass = detectIcon(field.label);
+        let colClass = field.width === "one-fifth" ? "col-md-one-fifth" : `col-md-${field.width || 12}`;
+        colClass += " col-12";
+
+        if (field.type === "file") {
+          const safeId = field.label.replace(/[^a-zA-Z0-9]/g, "");
+          html += `
+          <div class="${colClass} mb-3">
+            <div class="form-group">
+              <label class="form-label small fw-bold text-secondary mb-2">${field.label} ${labelMark}</label>
+              <div class="upload-box p-3 bg-light border border-2 border-dashed rounded-3" onclick="document.getElementById('file-${safeId}').click()">
+                <div class="upload-icon text-primary mb-2"><i class="fas fa-cloud-upload-alt fa-2x"></i></div>
+                <div class="small text-muted fw-bold" id="fname-${safeId}">Klik untuk upload ${field.label}</div>
+                <div class="text-[11px] text-slate-400 mt-1">(Max 2MB • PDF/JPG/PNG)</div>
+                <input type="file" id="file-${safeId}" name="${field.label}" hidden accept=".pdf,.jpg,.jpeg,.png" onchange="handleFileCache(this, '${field.label.replace(/'/g, "\\'")}', '${safeId}')">
+              </div>
+            </div>
+          </div>`;
+        } else {
+          let inputElement = "";
+          if (field.type === "textarea") {
+            inputElement = `<textarea class="form-control bg-light border-0" name="${field.label}" rows="3" ${reqAttr} placeholder="${field.label}"></textarea>`;
+          } else if (field.type === "dropdown") {
+            const opts = field.options
+              ? field.options.split(",").map((o) => `<option value="${o.trim()}">${o.trim()}</option>`).join("")
+              : "";
+            inputElement = `<select class="form-select bg-light border-0" name="${field.label}" ${reqAttr}><option value="">- Pilih -</option>${opts}</select>`;
+          } else {
+            const inputType = field.type === "number" ? "number" : field.type === "date" ? "date" : "text";
+            inputElement = `<input type="${inputType}" class="form-control bg-light border-0" name="${field.label}" placeholder="${field.label}" ${reqAttr}>`;
+          }
+
+          html += `
+          <div class="${colClass} mb-3">
+            <div class="form-group">
+              <label class="form-label small fw-bold text-secondary mb-2">${field.label} ${labelMark}</label>
+              <div class="input-group shadow-sm" style="border-radius: 10px; overflow: hidden; border: 1px solid #e2e8f0;">
+                <span class="input-group-text bg-white border-0 text-primary px-3">
+                  <i class="${iconClass}"></i>
+                </span>
+                ${inputElement}
+              </div>
+            </div>
+          </div>`;
+        }
+      });
+
+      container.innerHTML = html;
+    }
+
+    async function handleFileCache(input, label, safeId) {
+      const file = input.files[0];
+      const displayEl = document.getElementById(`fname-${safeId}`);
+      if (!file) {
+        delete fileUploadCache[label];
+        if (displayEl) displayEl.innerHTML = `Klik untuk upload ${label}`;
+        return;
+      }
+
+      if (file.size > 2 * 1024 * 1024) {
+        Swal.fire("Ukuran Terlalu Besar", "Maksimal ukuran berkas adalah 2MB.", "warning");
+        input.value = "";
+        return;
+      }
+
+      try {
+        let dataUrl = "";
+        if (file.type.startsWith("image/")) {
+          dataUrl = await compressImageToDataUrl(file, 1000, 0.72);
+        } else {
+          dataUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = (e) => resolve(e.target.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+        }
+
+        if (dataUrl.length > 750000) {
+          Swal.fire("Berkas Terlalu Besar", "Hasil kompresi dokumen masih melebihi batas penyimpanan database. Gunakan file dengan resolusi lebih kecil.", "warning");
+          input.value = "";
+          return;
+        }
+
+        fileUploadCache[label] = {
+          name: file.name,
+          type: file.type,
+          dataUrl: dataUrl
+        };
+        if (displayEl) {
+          displayEl.innerHTML = `<span class="text-success"><i class="fas fa-check-circle me-1"></i> ${file.name}</span>`;
+        }
+      } catch (err) {
+        Swal.fire("Error", "Gagal memproses file yang dipilih.", "error");
+      }
+    }
+
+    async function handleDynamicSubmit(e) {
+      e.preventDefault();
+
+      const editKodeInput = document.getElementById("editKodeInput");
+      const isEditMode = Boolean(editKodeInput && editKodeInput.value);
+
+      // Validasi file wajib isi
+      const missingFiles = [];
+      formConfig.forEach((field) => {
+        if (field.type === "file" && field.required && !isEditMode) {
+          if (!fileUploadCache[field.label]) {
+            missingFiles.push(field.label);
+          }
+        }
+      });
+
+      if (missingFiles.length > 0) {
+        Swal.fire({
+          icon: "warning",
+          title: "Berkas Belum Lengkap",
+          html: `Mohon unggah dokumen berikut sebelum mengirim:<br><br><b>${missingFiles.join("<br>")}</b>`
+        });
+        return;
+      }
+
+      // Kumpulkan jawaban teks & identifikasi Nama + NISN
+      const jawabanForm = {};
+      let detectedNama = "";
+      let detectedNisn = "";
+
+      const inputs = document.querySelectorAll("#dynamicFormFields [name]");
+      inputs.forEach((el) => {
+        if (el.type !== "file") {
+          const val = el.value.trim();
+          jawabanForm[el.name] = val;
+          const lowerName = el.name.toLowerCase();
+          if (!detectedNama && lowerName.includes("nama") && !lowerName.includes("orang tua") && !lowerName.includes("ibu") && !lowerName.includes("ayah") && !lowerName.includes("wali")) {
+            detectedNama = val;
+          }
+          if (!detectedNisn && lowerName.includes("nisn")) {
+            detectedNisn = val;
+          }
+        }
+      });
+
+      if (!detectedNama) {
+        const firstTextKey = Object.keys(jawabanForm)[0];
+        detectedNama = firstTextKey ? jawabanForm[firstTextKey] : "Calon Siswa";
+      }
+
+      const payload = {
+        nama: detectedNama,
+        nisn: detectedNisn || "-",
+        jawabanForm: jawabanForm,
+        berkas: { ...fileUploadCache }
+      };
+
+      Swal.fire({
+        title: isEditMode ? "Mengirim Perbaikan..." : "Mengirim Data...",
+        text: "Mohon tunggu sebentar",
+        allowOutsideClick: false,
+        didOpen: () => Swal.showLoading()
+      });
+
+      if (isEditMode) {
+        const kode = editKodeInput.value;
+        const res = await DataService.updatePerbaikanPendaftar(kode, payload);
+        if (res.success) {
+          Swal.fire({
+            icon: "success",
+            title: "Perbaikan Terkirim!",
+            text: "Data Anda telah diperbarui dan status kembali menjadi Pending untuk diverifikasi ulang."
+          });
+          cancelEditMode();
+          switchPage("status");
+          document.getElementById("cekInput").value = kode;
+          cekStatus();
+        } else {
+          Swal.fire("Gagal Update", res.message, "error");
+        }
+      } else {
+        const res = await DataService.createPendaftaran(payload);
+        if (res.success) {
+          Swal.fire({
+            icon: "success",
+            title: "Pendaftaran Berhasil!",
+            html: `
+              <p>Data pendaftaran Anda telah tersimpan.</p>
+              <div style="background:#f0f9ff; padding:15px; border-radius:10px; border:1px dashed #0284c7; margin-top:10px;">
+                <small class="text-slate-500">Kode Pendaftaran Anda:</small><br>
+                <b style="font-size: 1.5rem; color:#0284c7; letter-spacing:1px;">${res.kodePendaftaran}</b>
+              </div>
+              <p class="small text-muted mt-3 mb-0">Harap catat atau simpan kode di atas untuk mengecek status kelulusan.</p>
+            `,
+            confirmButtonText: "Selesai"
+          });
+
+          e.target.reset();
+          fileUploadCache = {};
+          renderUserForm(formConfig);
+        } else {
+          Swal.fire("Gagal Mendaftar", res.message, "error");
+        }
+      }
+    }
+
+    // =========================================================================
+    // CEK STATUS & MODE PERBAIKAN PESERTA
+    // =========================================================================
+    async function cekStatus() {
+      const val = document.getElementById("cekInput").value.trim();
+      if (!val) {
+        Swal.fire("Info", "Silakan masukkan Kode Pendaftaran terlebih dahulu.", "info");
+        return;
+      }
+
+      Swal.fire({ title: "Mencari Data...", didOpen: () => Swal.showLoading() });
+      const res = await DataService.getPendaftarByKode(val);
+      Swal.close();
+
+      const div = document.getElementById("hasilStatus");
+      if (res.success) {
+        const d = res.data;
+        let badge = "bg-info text-dark";
+        if (d.status === "Diterima") badge = "bg-success";
+        else if (d.status === "Tidak Diterima") badge = "bg-danger";
+        else if (d.status === "Perbaikan") badge = "bg-warning text-dark";
+
+        let html = `
+        <div class="mt-4 p-4 bg-slate-50 border rounded-3 text-start">
+          <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+            <h6 class="fw-bold mb-0">Hasil Verifikasi (${d.kodePendaftaran})</h6>
+            <span class="badge ${badge} px-3 py-2">${d.status}</span>
+          </div>
+          <p class="mb-1">Nama Siswa: <b>${d.nama}</b></p>
+          <p class="mb-1">NISN: <b>${d.nisn || "-"}</b></p>
+          <p class="mb-2 small text-muted">Waktu Daftar: ${d.tanggalDaftar || "-"}</p>
+          <div class="alert alert-light border mt-3 mb-0 p-3">
+            <small class="fw-bold text-muted d-block mb-1">Catatan Panitia / Admin:</small>
+            <span class="text-danger small fst-italic">${d.catatanAdmin || "Belum ada catatan khusus."}</span>
+          </div>`;
+
+        if (d.status === "Perbaikan") {
+          html += `
+          <button type="button" class="btn btn-warning w-100 mt-3 fw-bold shadow-sm py-2" onclick="loadEditMode('${d.kodePendaftaran}')">
+            <i class="fas fa-edit me-2"></i> Perbaiki / Lengkapi Data
+          </button>`;
+        }
+
+        html += `</div>`;
+        div.innerHTML = html;
+        div.style.display = "block";
+      } else {
+        div.style.display = "none";
+        Swal.fire("Tidak Ditemukan", res.message, "error");
+      }
+    }
+
+    async function loadEditMode(kode) {
+      switchPage("daftar");
+      Swal.fire({ title: "Memuat Data...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+      const res = await DataService.getPendaftarByKode(kode);
+      Swal.close();
+
+      if (!res.success) {
+        switchPage("status");
+        Swal.fire("Gagal", res.message, "error");
+        return;
+      }
+
+      document.getElementById("daftarClosedContainer").style.display = "none";
+      document.getElementById("daftarOpenContainer").style.display = "block";
+
+      document.getElementById("daftarSectionTitle").innerText = "Perbaikan Data Pendaftaran";
+      document.getElementById("daftarSectionSubtitle").innerHTML = `
+        <span class="badge bg-warning text-dark px-3 py-2 fs-6">
+          <i class="fas fa-tools me-1"></i> Mode Perbaikan: ${kode}
+        </span>`;
+
+      const form = document.getElementById("SPMBForm");
+      let hiddenInput = document.getElementById("editKodeInput");
+      if (!hiddenInput) {
+        hiddenInput = document.createElement("input");
+        hiddenInput.type = "hidden";
+        hiddenInput.id = "editKodeInput";
+        form.appendChild(hiddenInput);
+      }
+      hiddenInput.value = kode;
+
+      fileUploadCache = {};
+      renderUserForm(formConfig);
+
+      const jawaban = res.data.jawabanForm || {};
+      const berkas = res.data.berkas || {};
+
+      Object.keys(jawaban).forEach((key) => {
+        const inputEl = form.querySelector(`[name="${CSS.escape(key)}"]`);
+        if (inputEl && inputEl.type !== "file") {
+          inputEl.value = jawaban[key];
+          inputEl.style.backgroundColor = "#fffbeb";
+        }
+      });
+
+      Object.keys(berkas).forEach((key) => {
+        const inputEl = form.querySelector(`[name="${CSS.escape(key)}"]`);
+        if (inputEl && berkas[key]) {
+          const uploadBox = inputEl.closest(".upload-box");
+          if (uploadBox) {
+            uploadBox.style.borderColor = "#198754";
+            uploadBox.style.backgroundColor = "#f0fff4";
+            const labelSmall = uploadBox.querySelector(".small");
+            if (labelSmall) {
+              labelSmall.innerHTML = `
+                <div class="p-1">
+                  <span class="text-success fw-bold"><i class="fas fa-check-circle"></i> File Tersimpan (${berkas[key].name || "Dokumen"})</span><br>
+                  <button type="button" class="btn btn-sm btn-outline-success mt-2 fw-bold" onclick="event.stopPropagation(); openDocumentSafe('${berkas[key].dataUrl}')">
+                    <i class="fas fa-eye me-1"></i> Lihat Dokumen Lama
+                  </button>
+                  <div class="text-muted mt-1" style="font-size:11px">(Klik kotak ini hanya jika ingin mengganti dokumen)</div>
+                </div>`;
+            }
+          }
+        }
+      });
+
+      const btnSubmit = document.getElementById("btnSubmitForm");
+      btnSubmit.innerHTML = `<i class="fas fa-save me-2"></i> Simpan Perbaikan Data`;
+      btnSubmit.className = "btn btn-warning text-dark fw-bold px-5 py-3 rounded-3 shadow";
+      document.getElementById("btnCancelEdit").style.display = "inline-block";
+    }
+
+    function cancelEditMode() {
+      const form = document.getElementById("SPMBForm");
+      if (form) form.reset();
+      const hiddenInput = document.getElementById("editKodeInput");
+      if (hiddenInput) hiddenInput.remove();
+
+      fileUploadCache = {};
+      document.getElementById("daftarSectionTitle").innerText = "Isi Data Pendaftaran";
+      document.getElementById("daftarSectionSubtitle").innerText = "Pastikan data yang diinput valid sesuai dokumen asli.";
+
+      const btnSubmit = document.getElementById("btnSubmitForm");
+      btnSubmit.innerHTML = `<i class="fas fa-paper-plane me-2"></i> Kirim Formulir Pendaftaran`;
+      btnSubmit.className = "btn-primary-custom px-5 py-3";
+      document.getElementById("btnCancelEdit").style.display = "none";
+
+      renderUserForm(formConfig);
+      applyPublicConfig(currentWebConfig);
+    }
+
+    // =========================================================================
+    // AUTENTIKASI ADMIN (HYBRID: PREVIEW DEMO VS FIREBASE AUTH)
+    // =========================================================================
+    function showLoginModal() {
+      const modalEl = document.getElementById("loginModal");
+      bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    }
+
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById("adminUsername").value.trim();
+      const password = document.getElementById("adminPass").value;
+
+      const btn = e.target.querySelector("button[type='submit']");
+      const oldText = btn.innerHTML;
+      btn.innerHTML = `<i class="fas fa-spinner fa-spin me-1"></i> Memverifikasi...`;
+      btn.disabled = true;
+
+      try {
+        if (IS_PREVIEW) {
+          if (email === "admin@sdn271mario.sch.id" && password === "admin123") {
+            previewMemoryState.loggedIn = true;
+            bootstrap.Modal.getOrCreateInstance(document.getElementById("loginModal")).hide();
+            enterAdminDashboard(email);
+            Swal.fire({ icon: "success", title: "Login Preview Berhasil", toast: true, position: "top-end", showConfirmButton: false, timer: 2000 });
+          } else {
+            Swal.fire("Login Gagal", "Gunakan akun demo yang tertera pada kotak informasi di atas.", "error");
+          }
+        } else {
+          if (!auth) {
+            throw new Error("Firebase belum dikonfigurasi. Periksa firebaseConfig Anda.");
+          }
+          const userCredential = await signInWithEmailAndPassword(auth, email, password);
+          bootstrap.Modal.getOrCreateInstance(document.getElementById("loginModal")).hide();
+          enterAdminDashboard(userCredential.user.email || "Administrator");
+          Swal.fire({ icon: "success", title: "Login Berhasil", toast: true, position: "top-end", showConfirmButton: false, timer: 2000 });
+        }
+      } catch (err) {
+        let msg = "Email atau password salah, atau akun tidak terdaftar.";
+        if (err.code === "auth/invalid-credential" || err.code === "auth/user-not-found" || err.code === "auth/wrong-password") {
+          msg = "Email atau password admin tidak sesuai.";
+        } else if (err.message) {
+          msg = err.message;
+        }
+        Swal.fire("Autentikasi Gagal", msg, "error");
+      } finally {
+        btn.innerHTML = oldText;
+        btn.disabled = false;
+      }
+    }
+
+    function logoutAdmin() {
+      Swal.fire({
+        title: "Keluar dari Dashboard?",
+        text: "Sesi administrator akan diakhiri.",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#d33",
+        cancelButtonColor: "#3085d6",
+        confirmButtonText: "Ya, Logout",
+        cancelButtonText: "Batal"
+      }).then(async (result) => {
+        if (result.isConfirmed) {
+          if (IS_PREVIEW) {
+            previewMemoryState.loggedIn = false;
+            exitAdminDashboard();
+          } else if (auth) {
+            await signOut(auth);
+            exitAdminDashboard();
+          }
+          const loginForm = document.getElementById("loginForm");
+          if (loginForm) loginForm.reset();
+          Swal.fire({ icon: "success", title: "Logout Berhasil", timer: 1400, showConfirmButton: false });
+        }
+      });
+    }
+
+    // =========================================================================
+    // NAVIGASI & TAB ADMIN
+    // =========================================================================
+    function toggleSidebar() {
+      document.getElementById("wrapper").classList.toggle("toggled");
+    }
+
+    function toggleSidebarDesktop() {
+      const wrapper = document.getElementById("wrapper");
+      const btnIcon = document.getElementById("btnToggleDesktop");
+      wrapper.classList.toggle("desktop-collapsed");
+      if (btnIcon) {
+        if (wrapper.classList.contains("desktop-collapsed")) {
+          btnIcon.classList.remove("fa-outdent");
+          btnIcon.classList.add("fa-indent");
+        } else {
+          btnIcon.classList.remove("fa-indent");
+          btnIcon.classList.add("fa-outdent");
+        }
+      }
+    }
+
+    function setActiveMenu(element) {
+      document.querySelectorAll(".menu-item").forEach((el) => el.classList.remove("active"));
+      element.classList.add("active");
+      const tabName = element.getAttribute("data-tab");
+      if (tabName) syncMobileNav(tabName);
+
+      if (window.innerWidth < 992) {
+        const wrapper = document.getElementById("wrapper");
+        if (wrapper.classList.contains("toggled")) {
+          toggleSidebar();
+        }
+      }
+    }
+
+    function syncMobileNav(tabName) {
+      document.querySelectorAll(".mobile-nav-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-tab") === tabName);
+      });
+      document.querySelectorAll(".menu-item").forEach((el) => {
+        if (el.getAttribute("data-tab")) {
+          el.classList.toggle("active", el.getAttribute("data-tab") === tabName);
+        }
+      });
+    }
+
+    function showAdminTab(viewName) {
+      const navContainer = document.getElementById("admin-navbar-container");
+      if (navContainer.innerHTML === "") {
+        navContainer.innerHTML = AdminTemplates.navbar;
+      }
+
+      const mainContainer = document.getElementById("admin-main-content");
+
+      if (viewName === "dashboard") {
+        mainContainer.innerHTML = AdminTemplates.dashboard;
+        document.getElementById("pageTitle").innerText = "Dashboard Overview";
+        document.getElementById("pageSubtitle").innerText = "Pantau aktivitas pendaftaran terkini";
+        loadAdminData();
+      } else if (viewName === "builder") {
+        mainContainer.innerHTML = AdminTemplates.builder;
+        document.getElementById("pageTitle").innerText = "Konfigurasi Form";
+        document.getElementById("pageSubtitle").innerText = "Susun kolom pertanyaan formulir pendaftaran";
+        renderBuilder(formConfig);
+      } else if (viewName === "configWeb") {
+        mainContainer.innerHTML = AdminTemplates.configWeb;
+        document.getElementById("pageTitle").innerText = "Tampilan Website";
+        document.getElementById("pageSubtitle").innerText = "Edit konten halaman depan publik";
+
+        const form = document.getElementById("formConfigWeb");
+        if (currentWebConfig && form) {
+          Object.keys(currentWebConfig).forEach((key) => {
+            if (form.elements[key]) {
+              form.elements[key].value = currentWebConfig[key];
+            }
+          });
+        }
+      }
+    }
+
+    async function submitWebConfig() {
+      const form = document.getElementById("formConfigWeb");
+      const formData = {};
+      form.querySelectorAll("input, select, textarea").forEach((el) => {
+        if (el.name) formData[el.name] = el.value;
+      });
+
+      Swal.fire({ title: "Menyimpan...", didOpen: () => Swal.showLoading() });
+      const res = await DataService.saveWebConfig(formData);
+
+      if (res.success) {
+        currentWebConfig = formData;
+        applyPublicConfig(formData);
+        Swal.fire("Berhasil", "Tampilan website berhasil diperbarui!", "success");
+      } else {
+        Swal.fire("Gagal", res.message, "error");
+      }
+    }
+
+    // =========================================================================
+    // DATA PENDAFTAR, SEARCH, PAGINATION & MODAL DETAIL/STATUS
+    // =========================================================================
+    function syncPendaftarState(list) {
+      cachedPendaftar = list;
+      const searchVal = (document.getElementById("searchInput")?.value || "").toLowerCase();
+      if (searchVal) {
+        filteredPendaftar = cachedPendaftar.filter((item) => {
+          return (
+            (item.nama || "").toLowerCase().includes(searchVal) ||
+            (item.nisn || "").toLowerCase().includes(searchVal) ||
+            (item.kodePendaftaran || "").toLowerCase().includes(searchVal) ||
+            (item.status || "").toLowerCase().includes(searchVal)
+          );
+        });
+      } else {
+        filteredPendaftar = [...cachedPendaftar];
+      }
+
+      const elTotal = document.getElementById("statTotal");
+      const elTerima = document.getElementById("statDiterima");
+      const elPending = document.getElementById("statPending");
+
+      if (elTotal) elTotal.innerText = cachedPendaftar.length;
+      if (elTerima) elTerima.innerText = cachedPendaftar.filter((d) => d.status === "Diterima").length;
+      if (elPending) elPending.innerText = cachedPendaftar.filter((d) => d.status === "Pending").length;
+
+      updatePagination();
+    }
+
+    async function loadAdminData() {
+      const container = document.getElementById("dataGridContainer");
+      if (!container) return;
+
+      container.innerHTML = `<tr><td colspan="4" class="px-6 py-12 text-center"><div class="flex flex-col items-center"><div class="w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mb-3"></div><span class="text-slate-500 text-sm">Memuat data pendaftar...</span></div></td></tr>`;
+
+      if (IS_PREVIEW) {
+        syncPendaftarState([...previewMemoryState.pendaftar]);
+        return;
+      }
+
+      if (!db) {
+        container.innerHTML = `<tr><td colspan="4" class="text-center text-rose-500 py-8 font-bold">Database Firebase belum terhubung.</td></tr>`;
+        return;
+      }
+
+      if (unsubscribePendaftar) {
+        unsubscribePendaftar();
+      }
+
+      const q = query(collection(db, "pendaftar"), orderBy("createdAt", "desc"));
+      unsubscribePendaftar = onSnapshot(
+        q,
+        (snapshot) => {
+          const list = [];
+          snapshot.forEach((docSnap) => {
+            list.push(docSnap.data());
+          });
+          syncPendaftarState(list);
+        },
+        (error) => {
+          console.error("Firestore listener error:", error);
+          container.innerHTML = `<tr><td colspan="4" class="text-center text-rose-500 py-8 font-bold">Gagal memuat data: ${error.message}</td></tr>`;
+        }
+      );
+    }
+
+    function renderTable(data) {
+      const container = document.getElementById("dataGridContainer");
+      if (!container) return;
+
+      if (!data || data.length === 0) {
+        container.innerHTML = `<tr><td colspan="4" class="px-6 py-12 text-center"><div class="flex flex-col items-center justify-center text-slate-400"><i class="fas fa-inbox text-3xl mb-3"></i><p class="font-medium mb-0">Belum ada data pendaftar.</p></div></td></tr>`;
+        return;
+      }
+
+      let html = "";
+      data.forEach((row, index) => {
+        let badgeClass = "bg-slate-100 text-slate-600";
+        if (row.status === "Diterima") badgeClass = "bg-emerald-100 text-emerald-700 border border-emerald-200";
+        if (row.status === "Tidak Diterima") badgeClass = "bg-rose-100 text-rose-700 border border-rose-200";
+        if (row.status === "Pending") badgeClass = "bg-amber-50 text-amber-700 border border-amber-200";
+        if (row.status === "Perbaikan") badgeClass = "bg-orange-50 text-orange-700 border border-orange-200";
+
+        const initials = row.nama
+          ? row.nama.match(/(\b\S)?/g).join("").match(/(^\S|\S$)?/g).join("").toUpperCase()
+          : "?";
+        const gradients = [
+          "from-blue-100 to-indigo-100 text-blue-600",
+          "from-purple-100 to-fuchsia-100 text-purple-600",
+          "from-emerald-100 to-teal-100 text-emerald-600",
+          "from-orange-100 to-amber-100 text-orange-600"
+        ];
+        const avatarClass = gradients[index % gradients.length];
+
+        html += `
+        <tr class="hover:bg-slate-50/80 transition-colors duration-200 border-b border-slate-100 last:border-0">
+          <td class="px-6 py-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-gradient-to-br ${avatarClass} flex items-center justify-center font-bold text-sm shadow-sm ring-2 ring-white flex-shrink-0">${initials}</div>
+              <div>
+                <h6 class="font-bold text-slate-700 text-sm mb-0">${row.nama}</h6>
+                <span class="text-xs text-slate-400 font-medium">NISN: ${row.nisn || "-"}</span>
+              </div>
+            </div>
+          </td>
+          <td class="px-6 py-4">
+            <div class="font-mono text-xs font-bold text-slate-600 bg-slate-100 px-2.5 py-1 rounded inline-block">${row.kodePendaftaran}</div>
+          </td>
+          <td class="px-6 py-4">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${badgeClass}">${row.status}</span>
+          </td>
+          <td class="px-6 py-4 text-center">
+            <div class="flex items-center justify-center gap-2">
+              <button onclick="openStatusModal('${row.kodePendaftaran}', event)" class="w-8 h-8 rounded-lg bg-orange-50 border border-orange-200 text-orange-600 hover:bg-orange-500 hover:text-white transition-all shadow-sm flex items-center justify-center" title="Update Status">
+                <i class="fas fa-pencil-alt text-xs"></i>
+              </button>
+              <button onclick="openDetailModal('${row.kodePendaftaran}')" class="w-8 h-8 rounded-lg bg-blue-50 border border-blue-200 text-blue-600 hover:bg-blue-600 hover:text-white transition-all shadow-sm flex items-center justify-center" title="Lihat Detail">
+                <i class="fas fa-eye text-xs"></i>
+              </button>
+              <button onclick="deletePendaftar('${row.kodePendaftaran}')" class="w-8 h-8 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-600 hover:text-white transition-all shadow-sm flex items-center justify-center" title="Hapus Data">
+                <i class="fas fa-trash text-xs"></i>
+              </button>
+            </div>
+          </td>
+        </tr>`;
+      });
+      container.innerHTML = html;
+    }
+
+    function handleSearch(keyword) {
+      const kw = keyword.toLowerCase();
+      filteredPendaftar = cachedPendaftar.filter((item) => {
+        return (
+          (item.nama || "").toLowerCase().includes(kw) ||
+          (item.nisn || "").toLowerCase().includes(kw) ||
+          (item.kodePendaftaran || "").toLowerCase().includes(kw) ||
+          (item.status || "").toLowerCase().includes(kw)
+        );
+      });
+      currentPage = 1;
+      updatePagination();
+    }
+
+    function changeEntries(val) {
+      if (val === "all") {
+        itemsPerPage = filteredPendaftar.length > 0 ? filteredPendaftar.length : 10;
+      } else {
+        itemsPerPage = parseInt(val, 10);
+      }
+      currentPage = 1;
+      updatePagination();
+    }
+
+    function changePage(direction) {
+      const totalPages = Math.ceil(filteredPendaftar.length / itemsPerPage);
+      if (direction === "prev" && currentPage > 1) {
+        currentPage--;
+      } else if (direction === "next" && currentPage < totalPages) {
+        currentPage++;
+      }
+      updatePagination();
+    }
+
+    function updatePagination() {
+      const start = (currentPage - 1) * itemsPerPage;
+      const end = start + itemsPerPage;
+      const paginatedData = filteredPendaftar.slice(start, end);
+
+      renderTable(paginatedData);
+
+      const showStart = filteredPendaftar.length === 0 ? 0 : start + 1;
+      const showEnd = end > filteredPendaftar.length ? filteredPendaftar.length : end;
+
+      document.getElementById("showStart").innerText = showStart;
+      document.getElementById("showEnd").innerText = showEnd;
+      document.getElementById("showTotal").innerText = filteredPendaftar.length;
+      document.getElementById("pageIndicator").innerText = `Page ${currentPage}`;
+
+      const totalPages = Math.ceil(filteredPendaftar.length / itemsPerPage);
+      document.getElementById("btnPrev").disabled = currentPage === 1;
+      document.getElementById("btnNext").disabled = currentPage >= totalPages || totalPages === 0;
+    }
+
+    function openStatusModal(kode, e) {
+      if (e) e.stopPropagation();
+      const data = cachedPendaftar.find((d) => String(d.kodePendaftaran) === String(kode));
+      if (!data) return;
+
+      document.getElementById("editKodePendaftaran").value = kode;
+      document.getElementById("editCatatan").value = data.catatanAdmin || "";
+      document.querySelectorAll(".btn-status-opt").forEach((btn) =>
+        btn.classList.remove("bg-emerald-600", "text-white", "bg-amber-600", "bg-rose-600")
+      );
+
+      const current = data.status;
+      document.getElementById("selectedStatus").value = current;
+      const btns = document.querySelectorAll(".btn-status-opt");
+      if (current === "Diterima" && btns[0]) btns[0].classList.add("bg-emerald-600", "text-white");
+      if (current === "Perbaikan" && btns[1]) btns[1].classList.add("bg-amber-600", "text-white");
+      if (current === "Tidak Diterima" && btns[2]) btns[2].classList.add("bg-rose-600", "text-white");
+
+      const backdrop = document.getElementById("statusModalBackdrop");
+      backdrop.classList.remove("hidden");
+      setTimeout(() => {
+        backdrop.classList.remove("opacity-0");
+        backdrop.querySelector("#statusModalContent").classList.remove("scale-95");
+        backdrop.querySelector("#statusModalContent").classList.add("scale-100");
+      }, 10);
+    }
+
+    function selectStatus(val, el) {
+      document.getElementById("selectedStatus").value = val;
+      document.querySelectorAll(".btn-status-opt").forEach((btn) =>
+        btn.classList.remove("bg-emerald-600", "text-white", "bg-amber-600", "bg-rose-600")
+      );
+      if (val === "Diterima") el.classList.add("bg-emerald-600", "text-white");
+      if (val === "Perbaikan") el.classList.add("bg-amber-600", "text-white");
+      if (val === "Tidak Diterima") el.classList.add("bg-rose-600", "text-white");
+    }
+
+    async function saveStatusChange() {
+      const kode = document.getElementById("editKodePendaftaran").value;
+      const status = document.getElementById("selectedStatus").value;
+      const catatan = document.getElementById("editCatatan").value;
+
+      closeStatusModal();
+      Swal.fire({ title: "Menyimpan...", didOpen: () => Swal.showLoading() });
+
+      const res = await DataService.updateStatusAdmin(kode, status, catatan);
+      if (res.success) {
+        Swal.fire("Berhasil", "Status pendaftar diperbarui.", "success");
+        if (IS_PREVIEW) loadAdminData();
+      } else {
+        Swal.fire("Gagal", res.message, "error");
+      }
+    }
+
+    function closeStatusModal() {
+      const backdrop = document.getElementById("statusModalBackdrop");
+      if (!backdrop) return;
+      backdrop.classList.add("opacity-0");
+      backdrop.querySelector("#statusModalContent").classList.add("scale-95");
+      setTimeout(() => backdrop.classList.add("hidden"), 300);
+    }
+
+    function openDetailModal(kode) {
+      const data = cachedPendaftar.find((d) => String(d.kodePendaftaran) === String(kode));
+      if (!data) {
+        Swal.fire("Error", "Data pendaftar tidak ditemukan.", "error");
+        return;
+      }
+
+      const backdrop = document.getElementById("detailModalBackdrop");
+      const modalBody = document.getElementById("modalBodyHtml");
+      const content = document.getElementById("detailModalContent");
+      const footer = document.getElementById("modalDetailFooter");
+
+      let statusColor = "bg-amber-100 text-amber-700 border-amber-200";
+      let statusIcon = '<i class="fas fa-clock"></i>';
+
+      if (data.status === "Diterima") {
+        statusColor = "bg-emerald-100 text-emerald-700 border-emerald-200";
+        statusIcon = '<i class="fas fa-check-circle"></i>';
+      } else if (data.status === "Tidak Diterima") {
+        statusColor = "bg-rose-100 text-rose-700 border-rose-200";
+        statusIcon = '<i class="fas fa-times-circle"></i>';
+      } else if (data.status === "Perbaikan") {
+        statusColor = "bg-orange-100 text-orange-700 border-orange-200";
+        statusIcon = '<i class="fas fa-exclamation-triangle"></i>';
+      }
+
+      const initials = (data.nama || "Siswa").substring(0, 2).toUpperCase();
+      const berkasObj = data.berkas || {};
+      const berkasKeys = Object.keys(berkasObj);
+
+      let dokumenHtml = "";
+      if (berkasKeys.length > 0) {
+        dokumenHtml = berkasKeys
+          .map((key) => {
+            const fileItem = berkasObj[key];
+            const label = key.replace(/upload/gi, "").trim() || key;
+            return `
+            <button type="button" onclick="openDocumentSafe('${fileItem.dataUrl}')" class="w-full flex items-center gap-3 p-2.5 bg-white border border-slate-200 rounded-lg hover:border-blue-400 hover:shadow-sm transition-all text-sm text-slate-600 group mb-2 text-start">
+              <div class="w-8 h-8 rounded bg-blue-50 text-blue-600 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-colors flex-shrink-0">
+                <i class="fas fa-file-alt"></i>
+              </div>
+              <div class="flex-1 overflow-hidden">
+                <span class="font-bold text-slate-700 truncate block text-xs uppercase">${label}</span>
+                <span class="text-[10px] text-slate-400 truncate block">${fileItem.name || "Klik untuk pratinjau"}</span>
+              </div>
+              <i class="fas fa-external-link-alt text-xs text-slate-300"></i>
+            </button>`;
+          })
+          .join("");
+      } else {
+        dokumenHtml = `<div class="p-3 text-xs text-slate-400 italic text-center border border-dashed border-slate-200 rounded bg-slate-50">Tidak ada dokumen terlampir</div>`;
+      }
+
+      const jawaban = data.jawabanForm || {};
+      const dataListHtml = Object.keys(jawaban)
+        .map(
+          (key) => `
+          <div class="border-b border-slate-100 pb-2 mb-2 last:border-0">
+            <p class="text-[10px] font-bold text-slate-400 uppercase mb-1 tracking-wider">${key}</p>
+            <p class="text-sm font-semibold text-slate-700 break-words mb-0">${jawaban[key] || "-"}</p>
+          </div>`
+        )
+        .join("");
+
+      modalBody.innerHTML = `
+      <div class="flex flex-col md:flex-row gap-6">
+        <div class="md:w-1/3 flex flex-col">
+          <div class="flex flex-col items-center text-center mb-6">
+            <div class="w-20 h-20 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center text-2xl font-bold shadow-lg ring-4 ring-white mb-3">
+              ${initials}
+            </div>
+            <h4 class="font-bold text-slate-800 text-base leading-tight px-2 mb-1">${data.nama}</h4>
+            <p class="text-slate-500 text-xs mb-3">NISN: ${data.nisn || "-"}</p>
+            <span class="px-3.5 py-1 rounded-full text-xs font-bold border ${statusColor} flex items-center gap-1.5">
+              ${statusIcon} ${data.status}
+            </span>
+          </div>
+
+          <div class="w-full bg-slate-50 rounded-xl p-3.5 border border-slate-100 text-left flex-grow">
+            <p class="text-xs font-bold text-slate-400 uppercase mb-3 border-b border-slate-200 pb-2">
+              <i class="fas fa-paperclip me-1"></i> Dokumen Pendukung
+            </p>
+            <div>${dokumenHtml}</div>
+          </div>
+        </div>
+
+        <div class="md:w-2/3 space-y-4">
+          <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-100 flex justify-between items-center">
+            <div>
+              <p class="text-[10px] font-bold text-slate-400 uppercase mb-0.5">ID Pendaftaran</p>
+              <p class="font-mono font-bold text-slate-700 text-base mb-0">${data.kodePendaftaran}</p>
+            </div>
+            <div class="text-right">
+              <p class="text-[10px] font-bold text-slate-400 uppercase mb-0.5">Tanggal Daftar</p>
+              <p class="text-xs font-semibold text-slate-600 mb-0">${data.tanggalDaftar || "-"}</p>
+            </div>
+          </div>
+
+          <div class="max-h-[340px] overflow-y-auto pr-1">
+            ${dataListHtml || '<p class="text-sm text-slate-400">Tidak ada detail tambahan.</p>'}
+          </div>
+
+          <div class="pt-3 border-t border-dashed border-slate-200">
+            <p class="text-[10px] font-bold text-slate-400 uppercase mb-1.5">Catatan Admin</p>
+            <div class="bg-amber-50 p-3 rounded-xl border border-amber-100 text-xs text-slate-600 italic">
+              "${data.catatanAdmin || "Belum ada catatan."}"
+            </div>
+          </div>
+        </div>
+      </div>`;
+
+      footer.innerHTML = `
+        <button type="button" onclick="deletePendaftar('${data.kodePendaftaran}')" class="px-4 py-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-600 hover:text-white font-bold text-sm transition-colors">
+          <i class="fas fa-trash me-1"></i> Hapus Data
+        </button>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeDetailModal(); openStatusModal('${data.kodePendaftaran}')" class="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 font-bold text-sm">
+            <i class="fas fa-pencil-alt me-1"></i> Verifikasi
+          </button>
+          <button type="button" onclick="closeDetailModal()" class="px-4 py-2 rounded-lg bg-white border border-slate-300 text-slate-600 hover:bg-slate-50 font-bold text-sm">Tutup</button>
+        </div>`;
+
+      backdrop.classList.remove("hidden");
+      backdrop.style.zIndex = "9995";
+      setTimeout(() => {
+        backdrop.classList.remove("opacity-0");
+        content.classList.remove("scale-95");
+        content.classList.add("scale-100");
+      }, 10);
+    }
+
+    function closeDetailModal() {
+      const backdrop = document.getElementById("detailModalBackdrop");
+      const content = document.getElementById("detailModalContent");
+      if (!backdrop) return;
+      backdrop.classList.add("opacity-0");
+      content.classList.remove("scale-100");
+      content.classList.add("scale-95");
+      setTimeout(() => backdrop.classList.add("hidden"), 300);
+    }
+
+    function deletePendaftar(kode) {
+      closeDetailModal();
+      Swal.fire({
+        title: "Hapus Data Pendaftar?",
+        text: `Data dengan kode ${kode} akan dihapus secara permanen.`,
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#d33",
+        cancelButtonColor: "#3085d6",
+        confirmButtonText: "Ya, Hapus",
+        cancelButtonText: "Batal"
+      }).then(async (result) => {
+        if (result.isConfirmed) {
+          Swal.fire({ title: "Menghapus...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+          const res = await DataService.deletePendaftarAdmin(kode);
+          if (res.success) {
+            Swal.fire("Terhapus!", "Data pendaftar berhasil dihapus.", "success");
+            if (IS_PREVIEW) loadAdminData();
+          } else {
+            Swal.fire("Gagal", res.message, "error");
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // FORM BUILDER LOGIC (SORTABLE + DYNAMIC OPTIONS)
+    // =========================================================================
+    async function saveBuilderConfig() {
+      const newConfig = [];
+      document.querySelectorAll(".builder-item").forEach((el) => {
+        const label = el.querySelector(".b-label").value.trim();
+        if (label) {
+          newConfig.push({
+            label: label,
+            type: el.querySelector(".b-type").value,
+            options: el.querySelector(".b-opts").value,
+            width: el.querySelector(".b-width").value,
+            required: el.querySelector(".b-req").checked
+          });
+        }
+      });
+
+      if (newConfig.length === 0) {
+        Swal.fire("Peringatan", "Minimal harus ada 1 pertanyaan pada formulir.", "warning");
+        return;
+      }
+
+      Swal.fire({ title: "Menyimpan...", didOpen: () => Swal.showLoading() });
+      const res = await DataService.saveFormConfig(newConfig);
+
+      if (res.success) {
+        formConfig = newConfig;
+        renderBuilder(newConfig);
+        renderUserForm(newConfig);
+        Swal.fire("Sukses", "Konfigurasi formulir berhasil disimpan!", "success");
+      } else {
+        Swal.fire("Gagal", res.message, "error");
+      }
+    }
+
+    function renderBuilder(config) {
+      const list = document.getElementById("builderList");
+      if (!list) return;
+
+      let html = "";
+      if (config && config.length > 0) {
+        config.forEach((c) => {
+          html += createBuilderRow(c);
+        });
+      }
+      list.innerHTML = html;
+
+      if (typeof Sortable !== "undefined") {
+        Sortable.create(list, {
+          handle: ".handle",
+          animation: 150
+        });
+      }
+    }
+
+    function createBuilderRow(data = { label: "", type: "text", width: "12", required: false, options: "" }) {
+      const isSel = (v) => (data.type === v ? "selected" : "");
+      const isW = (v) => (String(data.width) === String(v) ? "selected" : "");
+      const showOpt = data.type === "dropdown" ? "block" : "none";
+
+      let existingOptsHtml = "";
+      if (data.options) {
+        data.options.split(",").forEach((opt) => {
+          existingOptsHtml += `
+          <div class="dropdown-option-row">
+            <input type="text" value="${opt.trim()}" oninput="syncOptValue(this)" placeholder="Nama Pilihan...">
+            <button type="button" class="btn-remove-opt" onclick="removeOptRow(this)"><i class="fas fa-times"></i></button>
+          </div>`;
+        });
+      }
+      if (existingOptsHtml === "") {
+        existingOptsHtml = `
+        <div class="dropdown-option-row">
+          <input type="text" oninput="syncOptValue(this)" placeholder="Nama Pilihan (Contoh: Laki-laki)">
+          <button type="button" class="btn-remove-opt" onclick="removeOptRow(this)"><i class="fas fa-times"></i></button>
+        </div>`;
+      }
+
+      return `
+      <div class="builder-item p-4 bg-slate-50 border border-slate-200 rounded-xl hover:shadow-md transition-all group">
+        <div class="flex flex-col md:flex-row gap-4 items-start md:items-center">
+          <div class="flex-shrink-0 pt-2 md:pt-0">
+            <i class="fas fa-grip-vertical handle text-slate-400 hover:text-blue-500 cursor-grab text-lg"></i>
+          </div>
+
+          <div class="flex-grow grid grid-cols-1 md:grid-cols-12 gap-3 w-full">
+            <div class="md:col-span-4">
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Label Pertanyaan</label>
+              <input type="text" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 b-label" value="${data.label}" placeholder="Contoh: Nama Lengkap">
+            </div>
+
+            <div class="md:col-span-3">
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Tipe Input</label>
+              <select class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 b-type" onchange="toggleOpt(this)">
+                <option value="text" ${isSel("text")}>Teks Singkat</option>
+                <option value="textarea" ${isSel("textarea")}>Paragraf</option>
+                <option value="number" ${isSel("number")}>Angka</option>
+                <option value="date" ${isSel("date")}>Tanggal</option>
+                <option value="dropdown" ${isSel("dropdown")}>Pilihan Ganda (Dropdown)</option>
+                <option value="file" ${isSel("file")}>Upload File</option>
+              </select>
+            </div>
+
+            <div class="md:col-span-3">
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Lebar Form</label>
+              <select class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 b-width">
+                <option value="12" ${isW("12")}>Full (1 Baris)</option>
+                <option value="6" ${isW("6")}>1/2 (2 Kolom)</option>
+                <option value="4" ${isW("4")}>1/3 (3 Kolom)</option>
+                <option value="3" ${isW("3")}>1/4 (4 Kolom)</option>
+                <option value="one-fifth" ${isW("one-fifth")}>1/5 (5 Kolom)</option>
+              </select>
+            </div>
+
+            <div class="md:col-span-2 flex flex-col items-center">
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-2">Wajib Diisi?</label>
+              <input class="w-5 h-5 b-req rounded text-blue-600 focus:ring-blue-500" type="checkbox" ${data.required ? "checked" : ""}>
+            </div>
+          </div>
+
+          <div class="flex-shrink-0 self-end md:self-center">
+            <button type="button" class="w-8 h-8 rounded-lg bg-white border border-slate-200 text-rose-400 hover:text-rose-600 hover:bg-rose-50 transition-colors flex items-center justify-center" onclick="this.closest('.builder-item').remove()">
+              <i class="fas fa-trash"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="opt-area mt-4 pl-0 md:pl-8 border-t border-dashed border-slate-200 pt-3" style="display:${showOpt};">
+          <label class="block text-[10px] font-bold text-slate-400 uppercase mb-2">Daftar Pilihan</label>
+          <input type="hidden" class="b-opts" value="${data.options || ""}">
+          <div class="dropdown-list-container">
+            ${existingOptsHtml}
+          </div>
+          <button type="button" class="btn-add-opt mt-2" onclick="addOptRow(this)">
+            <i class="fas fa-plus"></i> Tambah Pilihan Lain
+          </button>
+        </div>
+      </div>`;
+    }
+
+    function toggleOpt(el) {
+      const item = el.closest(".builder-item");
+      const area = item.querySelector(".opt-area");
+      area.style.display = el.value === "dropdown" ? "block" : "none";
+      if (el.value === "dropdown") {
+        const container = item.querySelector(".dropdown-list-container");
+        if (container.children.length === 0) {
+          addOptRow(item.querySelector(".btn-add-opt"));
+        }
+      }
+    }
+
+    function addOptRow(btn) {
+      const container = btn.previousElementSibling;
+      const html = `
+      <div class="dropdown-option-row">
+        <input type="text" oninput="syncOptValue(this)" placeholder="Pilihan baru...">
+        <button type="button" class="btn-remove-opt" onclick="removeOptRow(this)"><i class="fas fa-times"></i></button>
+      </div>`;
+      container.insertAdjacentHTML("beforeend", html);
+      const inputs = container.querySelectorAll("input");
+      inputs[inputs.length - 1].focus();
+    }
+
+    function removeOptRow(btn) {
+      const row = btn.closest(".dropdown-option-row");
+      const container = row.parentElement;
+      row.remove();
+      const remainingInput = container.querySelector("input");
+      if (remainingInput) {
+        syncOptValue(remainingInput);
+      } else {
+        container.closest(".opt-area").querySelector(".b-opts").value = "";
+      }
+    }
+
+    function syncOptValue(inputEl) {
+      const area = inputEl.closest(".opt-area");
+      const container = area.querySelector(".dropdown-list-container");
+      const hiddenInput = area.querySelector(".b-opts");
+      const values = [];
+      container.querySelectorAll("input").forEach((inp) => {
+        if (inp.value.trim() !== "") {
+          values.push(inp.value.trim());
+        }
+      });
+      hiddenInput.value = values.join(", ");
+    }
+
+    function addBuilderItem() {
+      const list = document.getElementById("builderList");
+      if (list) list.insertAdjacentHTML("beforeend", createBuilderRow());
+    }
+
+    // =========================================================================
+    // CLIENT-SIDE EXPORT EXCEL (.XLSX) MENGGUNAKAN SHEETJS
+    // =========================================================================
+    function downloadExcelReport() {
+      if (!cachedPendaftar || cachedPendaftar.length === 0) {
+        Swal.fire("Info", "Belum ada data pendaftar untuk diexport.", "info");
+        return;
+      }
+
+      if (typeof XLSX === "undefined") {
+        Swal.fire("Error", "Library Excel (SheetJS) gagal dimuat.", "error");
+        return;
+      }
+
+      const rowsForExcel = cachedPendaftar.map((item, idx) => {
+        const baseRow = {
+          No: idx + 1,
+          "Kode Pendaftaran": item.kodePendaftaran || "-",
+          "Tanggal Daftar": item.tanggalDaftar || "-",
+          "Nama Siswa": item.nama || "-",
+          NISN: item.nisn || "-",
+          Status: item.status || "-",
+          "Catatan Admin": item.catatanAdmin || "-"
+        };
+
+        const jawaban = item.jawabanForm || {};
+        Object.keys(jawaban).forEach((key) => {
+          if (!Object.prototype.hasOwnProperty.call(baseRow, key)) {
+            baseRow[key] = jawaban[key] || "-";
+          }
+        });
+
+        const berkas = item.berkas || {};
+        baseRow["Jumlah Berkas Terlampir"] = Object.keys(berkas).length;
+        return baseRow;
+      });
+
+      const worksheet = XLSX.utils.json_to_sheet(rowsForExcel);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Data_Pendaftar_SPMB");
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      XLSX.writeFile(workbook, `Laporan_SPMB_SDN271Mario_${dateStamp}.xlsx`);
+
+      Swal.fire({
+        toast: true,
+        position: "top-end",
+        icon: "success",
+        title: "File Excel berhasil diunduh",
+        showConfirmButton: false,
+        timer: 2500
+      });
+    }
+
+    // =========================================================================
+    // EXPOSE FUNCTIONS TO WINDOW (UNTUK INLINE ONCLICK / ONSUBMIT HTML)
+    // =========================================================================
+    window.switchPage = switchPage;
+    window.showLoginModal = showLoginModal;
+    window.handleLoginSubmit = handleLoginSubmit;
+    window.logoutAdmin = logoutAdmin;
+    window.toggleSidebar = toggleSidebar;
+    window.toggleSidebarDesktop = toggleSidebarDesktop;
+    window.setActiveMenu = setActiveMenu;
+    window.syncMobileNav = syncMobileNav;
+    window.showAdminTab = showAdminTab;
+    window.submitWebConfig = submitWebConfig;
+    window.loadAdminData = loadAdminData;
+    window.handleSearch = handleSearch;
+    window.changeEntries = changeEntries;
+    window.changePage = changePage;
+    window.openStatusModal = openStatusModal;
+    window.selectStatus = selectStatus;
+    window.saveStatusChange = saveStatusChange;
+    window.closeStatusModal = closeStatusModal;
+    window.openDetailModal = openDetailModal;
+    window.closeDetailModal = closeDetailModal;
+    window.deletePendaftar = deletePendaftar;
+    window.saveBuilderConfig = saveBuilderConfig;
+    window.addBuilderItem = addBuilderItem;
+    window.toggleOpt = toggleOpt;
+    window.addOptRow = addOptRow;
+    window.removeOptRow = removeOptRow;
+    window.syncOptValue = syncOptValue;
+    window.handleFileCache = handleFileCache;
+    window.handleDynamicSubmit = handleDynamicSubmit;
+    window.cekStatus = cekStatus;
+    window.loadEditMode = loadEditMode;
+    window.cancelEditMode = cancelEditMode;
+    window.openDocumentSafe = openDocumentSafe;
+    window.downloadExcelReport = downloadExcelReport;
+  </script>
+</body>
+</html>
